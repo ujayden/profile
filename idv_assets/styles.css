@@ -1,7 +1,13 @@
 @import "tailwindcss" source("../");
 @plugin "daisyui";
 html {
-    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 }
 
 /* Apply Montserrat font to the entire site */
@@ -142,7 +148,7 @@ nav .menu {
     align-items: flex-start;
 }
 
-.hero-content h2 {
+.hero-content .hero-greeting {
     font-size: 2.4rem;
     font-weight: 500;
     line-height: 1.1;
@@ -150,7 +156,7 @@ nav .menu {
 }
 
 @media (max-width: 768px) {
-    .hero-content h2 {
+    .hero-content .hero-greeting {
         font-size: 1.25rem;
     }
 }
@@ -158,6 +164,7 @@ nav .menu {
 .hero-content h1 {
     font-size: 5rem;
     font-weight: 700;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -167,7 +174,7 @@ nav .menu {
 }
 
 
-.hero-content p {
+.hero-content p:not(.hero-greeting) {
     font-size: 1.3rem;
     font-weight: 400;
     opacity: 0.9;
@@ -175,7 +182,7 @@ nav .menu {
 }
 
 @media (max-width: 768px) {
-    .hero-content p {
+    .hero-content p:not(.hero-greeting) {
         font-size: 1rem;
     }
 }
@@ -374,16 +381,4 @@ html[data-theme="light"] body.theme-page [class*="text-zinc-600"] {
 .theme-swap[data-theme-state="light"] [data-theme-icon="light"],
 .theme-swap[data-theme-state="dark"] [data-theme-icon="dark"] {
     display: inline-flex;
-}
-
-.theme-swap[data-theme-state="auto"] [data-theme-icon="auto"] {
-    transform: rotate(0deg);
-}
-
-.theme-swap[data-theme-state="light"] [data-theme-icon="light"] {
-    transform: rotate(0deg);
-}
-
-.theme-swap[data-theme-state="dark"] [data-theme-icon="dark"] {
-    transform: rotate(0deg);
 }

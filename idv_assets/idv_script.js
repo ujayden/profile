@@ -77,14 +77,28 @@ function persistThemePreference(preference) {
     }
 }
 
+function getLocalizedThemeLabel(preference) {
+    const translations = translationCache[activeLanguage];
+    const key = `theme_${preference}`;
+
+    if (translations && typeof translations[key] === 'string') {
+        return translations[key];
+    }
+
+    return THEME_LABELS[preference] || preference;
+}
+
 function syncThemeController(preference) {
     const selectedPreference = normalizeThemePreference(preference);
     const themeTrigger = document.getElementById('theme-toggle-trigger');
-    const activeLabel = THEME_LABELS[selectedPreference];
-    const nextLabel = THEME_LABELS[getNextThemePreference(selectedPreference)];
+    const translations = translationCache[activeLanguage];
+    const themeTitle = translations && typeof translations.theme_toggle === 'string'
+        ? translations.theme_toggle
+        : 'Theme';
+    const activeLabel = getLocalizedThemeLabel(selectedPreference);
 
     if (themeTrigger) {
-        themeTrigger.setAttribute('aria-label', `Theme: ${activeLabel}. Click to switch to ${nextLabel}.`);
+        themeTrigger.setAttribute('aria-label', `${themeTitle}: ${activeLabel}`);
         themeTrigger.setAttribute('data-theme-state', selectedPreference);
     }
 }
@@ -288,6 +302,21 @@ function applyLanguage(languageCode) {
         }
     });
 
+    syncActiveLanguageOption(languageCode);
+    syncThemeController(currentThemePreference);
+}
+
+function syncActiveLanguageOption(languageCode) {
+    const normalizedActive = normalizeLanguageCode(languageCode);
+
+    document.querySelectorAll('#language-dropdown [data-lang]').forEach(link => {
+        const optionLanguage = normalizeLanguageCode(link.getAttribute('data-lang'));
+        if (optionLanguage === normalizedActive) {
+            link.setAttribute('aria-current', 'true');
+        } else {
+            link.removeAttribute('aria-current');
+        }
+    });
 }
 
 async function loadLanguage(languageCode) {
@@ -322,55 +351,64 @@ async function loadLanguage(languageCode) {
 function handleLanguageMenuClick(event) {
     const link = event.currentTarget;
     const selectedLanguage = normalizeLanguageCode(link.getAttribute('data-lang'));
+    const isKeyboardActivation = event.detail === 0;
 
     event.preventDefault();
     loadLanguage(selectedLanguage);
 
-    window.setTimeout(() => {
-        closeLanguageDropdown();
-        if (document.body && typeof document.body.focus === 'function') {
-            document.body.focus({ preventScroll: true });
-        }
-    }, 0);
+    closeLanguageDropdown({ returnFocus: isKeyboardActivation });
+    if (!isKeyboardActivation && typeof link.blur === 'function') {
+        link.blur();
+    }
 }
 
 let languageDropdownController = null;
 
-function closeLanguageDropdown() {
+function closeLanguageDropdown(options) {
     if (!languageDropdownController) {
         return;
     }
 
-    languageDropdownController.close();
+    languageDropdownController.close(options);
 }
 
 function initLanguageDropdownController() {
     const dropdown = document.getElementById('language-dropdown');
     const trigger = document.getElementById('language-dropdown-trigger');
     const menu = dropdown ? dropdown.querySelector('.dropdown-content') : null;
-    const focusTarget = document.body;
 
     if (!dropdown || !trigger || !menu) {
         return;
     }
+
+    const menuLinks = Array.from(menu.querySelectorAll('[data-lang]'));
 
     const isTouchLike =
         window.matchMedia('(hover: none)').matches ||
         window.matchMedia('(pointer: coarse)').matches ||
         navigator.maxTouchPoints > 0;
 
-    const setExpanded = expanded => {
-        dropdown.classList.toggle('dropdown-open', expanded);
-        trigger.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const isMenuOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+
+    const open = ({ pin = true } = {}) => {
+        dropdown.classList.remove('dropdown-close');
+        if (pin) {
+            dropdown.classList.add('dropdown-open');
+        }
+        trigger.setAttribute('aria-expanded', 'true');
     };
 
-    const close = ({ moveFocus = false } = {}) => {
-        setExpanded(false);
+    const close = ({ returnFocus = false, suppressHoverOrFocus = true } = {}) => {
+        dropdown.classList.remove('dropdown-open');
+        if (suppressHoverOrFocus) {
+            dropdown.classList.add('dropdown-close');
+        } else {
+            dropdown.classList.remove('dropdown-close');
+        }
+        trigger.setAttribute('aria-expanded', 'false');
 
-        if (moveFocus && focusTarget && typeof focusTarget.focus === 'function') {
-            requestAnimationFrame(() => {
-                focusTarget.focus({ preventScroll: true });
-            });
+        if (returnFocus && typeof trigger.focus === 'function') {
+            trigger.focus({ preventScroll: true });
         }
     };
 
@@ -380,52 +418,112 @@ function initLanguageDropdownController() {
 
     if (isTouchLike) {
         dropdown.classList.remove('dropdown-hover');
-
-        trigger.addEventListener('click', event => {
-            event.preventDefault();
-            event.stopPropagation();
-
-            const isOpen = dropdown.classList.contains('dropdown-open');
-            setExpanded(!isOpen);
+    } else {
+        dropdown.addEventListener('mouseenter', () => {
+            open({ pin: false });
         });
 
-        const outsideHandler = event => {
-            if (!dropdown.contains(event.target)) {
-                close({ moveFocus: true });
-            }
-        };
-
-        if (window.PointerEvent) {
-            document.addEventListener('pointerdown', outsideHandler, true);
-        } else {
-            document.addEventListener('touchstart', outsideHandler, true);
-            document.addEventListener('mousedown', outsideHandler, true);
-        }
-
-        document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') {
-                close({ moveFocus: true });
-            }
-        });
-
-        window.addEventListener('pagehide', () => close());
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                close();
+        dropdown.addEventListener('mouseleave', () => {
+            if (!dropdown.classList.contains('dropdown-open') && !dropdown.contains(document.activeElement)) {
+                close({ suppressHoverOrFocus: false });
             }
         });
     }
 
-    menu.addEventListener('click', event => {
-        const languageOption = event.target.closest('[data-lang]');
+    trigger.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
 
-        if (!languageOption) {
+        const isKeyboardActivation = event.detail === 0;
+        const shouldClose = dropdown.classList.contains('dropdown-open') ||
+            (isKeyboardActivation && !isTouchLike && isMenuOpen() && !dropdown.classList.contains('dropdown-close'));
+
+        if (shouldClose) {
+            close({ suppressHoverOrFocus: true });
+            if (!isKeyboardActivation && typeof trigger.blur === 'function') {
+                trigger.blur();
+            }
+        } else {
+            open({ pin: true });
+        }
+    });
+
+    dropdown.addEventListener('focusin', () => {
+        if (!isTouchLike && !dropdown.classList.contains('dropdown-close')) {
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    dropdown.addEventListener('focusout', event => {
+        if (!dropdown.contains(event.relatedTarget)) {
+            const keepSuppressed = dropdown.classList.contains('dropdown-close') && dropdown.matches(':hover');
+            close({ suppressHoverOrFocus: keepSuppressed });
+        }
+    });
+
+    dropdown.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            if (isMenuOpen() || dropdown.contains(document.activeElement)) {
+                event.preventDefault();
+                close({ returnFocus: true, suppressHoverOrFocus: true });
+            }
             return;
         }
 
-        window.setTimeout(() => {
-            close({ moveFocus: true });
-        }, 0);
+        if (menuLinks.length === 0) {
+            return;
+        }
+
+        const currentIndex = menuLinks.indexOf(document.activeElement);
+
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            if (!isMenuOpen()) {
+                open({ pin: true });
+            }
+            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % menuLinks.length;
+            menuLinks[nextIndex].focus();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!isMenuOpen()) {
+                open({ pin: true });
+            }
+            const prevIndex = currentIndex <= 0 ? menuLinks.length - 1 : currentIndex - 1;
+            menuLinks[prevIndex].focus();
+        } else if (event.key === 'Home' && currentIndex !== -1) {
+            event.preventDefault();
+            menuLinks[0].focus();
+        } else if (event.key === 'End' && currentIndex !== -1) {
+            event.preventDefault();
+            menuLinks[menuLinks.length - 1].focus();
+        }
+    });
+
+    const outsideHandler = event => {
+        if (isMenuOpen() && !dropdown.contains(event.target)) {
+            close({ suppressHoverOrFocus: false });
+        }
+    };
+
+    if (window.PointerEvent) {
+        document.addEventListener('pointerdown', outsideHandler, true);
+    } else {
+        document.addEventListener('touchstart', outsideHandler, true);
+        document.addEventListener('mousedown', outsideHandler, true);
+    }
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && isMenuOpen()) {
+            const wasInside = dropdown.contains(document.activeElement);
+            close({ returnFocus: wasInside, suppressHoverOrFocus: true });
+        }
+    });
+
+    window.addEventListener('pagehide', () => close({ suppressHoverOrFocus: false }));
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isMenuOpen()) {
+            close({ suppressHoverOrFocus: false });
+        }
     });
 }
 
@@ -488,9 +586,95 @@ let AUTO_DETECT_DEV_MODE = true; // Set to false to disable auto-detection of de
 document.addEventListener('DOMContentLoaded', () => {
     initThemeController();
     initLanguageDropdownController();
-    loadLanguage('auto');
+    const savedLang = localStorage.getItem('identityv-lang') || 'auto';
+    loadLanguage(savedLang);
     loadBasicProfileData();
+    initSettingsModal();
 });
+
+function initSettingsModal() {
+    const modal = document.getElementById('settings_modal');
+    const themeSelect = document.getElementById('settings_theme_select');
+    const langSelect = document.getElementById('settings_language_select');
+    const clearBtn = document.getElementById('settings_clear_btn');
+    
+    const testConnBtn = document.getElementById('test_connectivity_btn');
+    const testConnResult = document.getElementById('test_connectivity_result');
+    
+    if (!modal) return;
+
+    // Sync state when modal opens
+    const modalTrigger = document.getElementById('settings_modal_trigger');
+    if (modalTrigger) {
+        modalTrigger.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (modal) modal.showModal();
+            
+            if (themeSelect) themeSelect.value = currentThemePreference;
+            if (langSelect) {
+                // Using a simple guess for current lang from storage if implemented, else activeLanguage
+                langSelect.value = localStorage.getItem('identityv-lang') || 'auto';
+            }
+        });
+    }
+
+    // Theme Change
+    if (themeSelect) {
+        themeSelect.addEventListener('change', (e) => {
+            applyThemePreference(e.target.value, { persist: true });
+        });
+    }
+
+    // Language Change
+    if (langSelect) {
+        langSelect.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val === 'auto') {
+                localStorage.removeItem('identityv-lang');
+                loadLanguage('auto');
+            } else {
+                localStorage.setItem('identityv-lang', val);
+                loadLanguage(val);
+            }
+        });
+    }
+
+    // Clear Settings
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            localStorage.removeItem(THEME_STORAGE_KEY);
+            localStorage.removeItem('identityv-lang');
+            
+            // Re-apply defaults
+            const fallbackTheme = typeof defaultTheme !== 'undefined' ? defaultTheme : 'auto';
+            applyThemePreference(fallbackTheme, { persist: false });
+            loadLanguage('auto');
+            
+            if (themeSelect) themeSelect.value = fallbackTheme;
+            if (langSelect) langSelect.value = 'auto';
+        });
+    }
+
+    // Test Connectivity
+    if (testConnBtn) {
+        testConnBtn.addEventListener('click', async () => {
+            testConnResult.classList.remove('hidden', 'text-green-400', 'text-red-400');
+            testConnResult.textContent = 'Testing...';
+            try {
+                const startTime = performance.now();
+                const res = await fetch('http://api.ujayden.com/generate_204', { mode: 'no-cors', cache: 'no-store' });
+                const endTime = performance.now();
+                const latency = Math.round(endTime - startTime);
+                // no-cors will return an opaque response with status 0, which means it reached the server
+                testConnResult.classList.add('text-green-400');
+                testConnResult.textContent = `Connection Successful! (${latency}ms)`;
+            } catch (err) {
+                testConnResult.classList.add('text-red-400');
+                testConnResult.textContent = 'Connection Failed.';
+            }
+        });
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-lang]').forEach(link => {
@@ -501,11 +685,95 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const drawerLinks = document.querySelectorAll('.drawer-side .menu a');
     const drawerToggle = document.getElementById('my-drawer');
-    if (drawerToggle && drawerLinks.length > 0) {
+    const drawerBtn = document.getElementById('drawer-btn');
+    const drawerCloseBtn = document.getElementById('drawer-close-btn');
+    const drawerNav = document.getElementById('drawer-nav');
+    const drawerContent = document.querySelector('.drawer-content');
+
+    if (!drawerToggle) {
+        return;
+    }
+
+    let openedByKeyboard = false;
+    let skipFocusReturnOnClose = false;
+
+    const syncDrawerState = () => {
+        const isOpen = drawerToggle.checked;
+
+        if (drawerBtn) {
+            drawerBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        if (drawerContent) {
+            drawerContent.inert = isOpen;
+        }
+
+        if (isOpen) {
+            const focusTarget = openedByKeyboard
+                ? (drawerNav?.querySelector('a, button, [tabindex="0"]') || drawerNav)
+                : drawerNav;
+
+            if (focusTarget && typeof focusTarget.focus === 'function') {
+                requestAnimationFrame(() => {
+                    focusTarget.focus({ preventScroll: true });
+                });
+            }
+            openedByKeyboard = false;
+        } else {
+            const shouldRestoreFocus = !skipFocusReturnOnClose;
+            skipFocusReturnOnClose = false;
+
+            if (shouldRestoreFocus && drawerBtn && typeof drawerBtn.focus === 'function') {
+                const settingsModal = document.getElementById('settings_modal');
+                if (!settingsModal?.open) {
+                    drawerBtn.focus({ preventScroll: true });
+                }
+            }
+        }
+    };
+
+    const setDrawerOpen = (isOpen, { byKeyboard = false, restoreFocus = true } = {}) => {
+        if (drawerToggle.checked === isOpen) {
+            return;
+        }
+        openedByKeyboard = isOpen && byKeyboard;
+        skipFocusReturnOnClose = !isOpen && !restoreFocus;
+        drawerToggle.checked = isOpen;
+        syncDrawerState();
+    };
+
+    drawerToggle.addEventListener('change', syncDrawerState);
+
+    if (drawerBtn) {
+        drawerBtn.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setDrawerOpen(!drawerToggle.checked, { byKeyboard: true });
+            }
+        });
+    }
+
+    if (drawerCloseBtn) {
+        drawerCloseBtn.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setDrawerOpen(false, { restoreFocus: true });
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && drawerToggle.checked) {
+            event.preventDefault();
+            setDrawerOpen(false, { restoreFocus: true });
+        }
+    });
+
+    if (drawerLinks.length > 0) {
         drawerLinks.forEach(link => {
             if (link.getAttribute('href').startsWith('#') || link.getAttribute('href') === '/') {
                 link.addEventListener('click', () => {
-                    drawerToggle.checked = false;
+                    setDrawerOpen(false, { restoreFocus: false });
                 });
             }
         });
@@ -535,68 +803,94 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const copyBtns = document.querySelectorAll('.copy-id-btn');
     const firstCopyAlert = document.getElementById('first_copy_alert');
+    const toastContainer = document.getElementById('toast_container');
+    const tooltipTimers = new WeakMap();
+    const originalTips = new WeakMap();
     let hasShownAlert = false;
+    let alertHideTimer = null;
+    let alertCleanupTimer = null;
+
+    copyBtns.forEach(btn => {
+        const tooltipWrapper = btn.closest('.tooltip');
+        if (tooltipWrapper && !originalTips.has(tooltipWrapper)) {
+            originalTips.set(tooltipWrapper, tooltipWrapper.getAttribute('data-tip') || '');
+        }
+    });
+
+    const showFirstCopyAlert = () => {
+        if (hasShownAlert || !firstCopyAlert) return;
+        hasShownAlert = true;
+
+        clearTimeout(alertHideTimer);
+        clearTimeout(alertCleanupTimer);
+
+        if (toastContainer) {
+            toastContainer.style.display = '';
+        }
+
+        // Ensure the browser paints the hidden state before transitioning in
+        firstCopyAlert.classList.remove('translate-y-0', 'opacity-100');
+        firstCopyAlert.classList.add('-translate-y-10', 'opacity-0');
+        void firstCopyAlert.offsetWidth;
+
+        firstCopyAlert.classList.remove('-translate-y-10', 'opacity-0');
+        firstCopyAlert.classList.add('translate-y-0', 'opacity-100');
+
+        // Hide automatically after 8 seconds
+        alertHideTimer = setTimeout(() => {
+            firstCopyAlert.classList.remove('translate-y-0', 'opacity-100');
+            firstCopyAlert.classList.add('-translate-y-10', 'opacity-0');
+
+            alertCleanupTimer = setTimeout(() => {
+                if (toastContainer) {
+                    toastContainer.style.display = 'none';
+                }
+            }, 500); // Wait for transition
+        }, 8000);
+    };
 
     const executeCopy = async (btn) => {
         const textToCopy = btn.getAttribute('data-copy-id');
         const tooltipWrapper = btn.closest('.tooltip');
-        if (!textToCopy) return;
+        if (!textToCopy) return false;
 
         try {
             await navigator.clipboard.writeText(textToCopy);
-            let originalTip = '';
-            
+
             if (tooltipWrapper) {
-                originalTip = tooltipWrapper.getAttribute('data-tip');
-                tooltipWrapper.setAttribute('data-tip', 'Copied!');
-            }
-            
-            setTimeout(() => {
-                if (tooltipWrapper) {
-                    tooltipWrapper.setAttribute('data-tip', originalTip);
+                if (!originalTips.has(tooltipWrapper)) {
+                    originalTips.set(tooltipWrapper, tooltipWrapper.getAttribute('data-tip') || '');
                 }
-            }, 1500);
+
+                const existingTimer = tooltipTimers.get(tooltipWrapper);
+                if (existingTimer) {
+                    clearTimeout(existingTimer);
+                }
+
+                tooltipWrapper.setAttribute('data-tip', 'Copied!');
+
+                const resetTimer = setTimeout(() => {
+                    tooltipWrapper.setAttribute('data-tip', originalTips.get(tooltipWrapper) || '');
+                    tooltipTimers.delete(tooltipWrapper);
+                }, 1500);
+                tooltipTimers.set(tooltipWrapper, resetTimer);
+            }
+
+            return true;
         } catch (err) {
             console.error('Failed to copy text', err);
+            return false;
         }
     };
 
     copyBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Always copy immediately
-            executeCopy(btn);
-
-            // Show alert first time
-            if (!hasShownAlert && firstCopyAlert) {
-                const toastContainer = document.getElementById('toast_container');
-                if (toastContainer) toastContainer.style.display = 'block';
-
-                firstCopyAlert.classList.remove('-translate-y-10', 'opacity-0');
-                firstCopyAlert.classList.add('translate-y-0', 'opacity-100');
-                hasShownAlert = true;
-                
-                // Hide automatically after 8 seconds
-                setTimeout(() => {
-                    firstCopyAlert.classList.remove('translate-y-0', 'opacity-100');
-                    firstCopyAlert.classList.add('-translate-y-10', 'opacity-0');
-                    setTimeout(() => {
-                        if (toastContainer) toastContainer.style.display = 'none';
-                    }, 500); // Wait for transition
-                }, 8000);
+        btn.addEventListener('click', async () => {
+            const copied = await executeCopy(btn);
+            if (copied) {
+                showFirstCopyAlert();
             }
         });
     });
-});
-
-// Contact Form Listener
-document.addEventListener('DOMContentLoaded', () => {
-    const contactForm = document.getElementById('contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // Form submission logic to be implemented
-        });
-    }
 });
 
 let loadMap = true;
@@ -646,12 +940,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         map = L.map('map').setView(mapLocation, 13);
 
-        const topoBase = L.tileLayer('https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png', {
+        const topoBase = L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png', {
             maxZoom: 20,
-            attribution: '&copy; <a href="https://api.portal.hkmapservice.gov.hk/disclaimer" target="_blank">Map from Lands Department</a>'
+            attribution: '&copy; <a href="https://api.portal.hkmapservice.gov.hk/disclaimer" target="_blank" rel="noopener noreferrer">Map from Lands Department</a>'
         });
 
-        const topoLabels = L.tileLayer('https://mapapi.geodata.gov.hk/gs/api/v1.0.0/xyz/label/hk/en/WGS84/{z}/{x}/{y}.png', {
+        const topoLabels = L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/label/hk/en/WGS84/{z}/{x}/{y}.png', {
             maxZoom: 20
         });
 
@@ -669,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 img.style.cursor = 'pointer';
                 img.title = 'Lands Department';
                 img.onclick = function() {
-                    window.open('https://api.portal.hkmapservice.gov.hk/disclaimer', '_blank');
+                    window.open('https://api.portal.hkmapservice.gov.hk/disclaimer', '_blank', 'noopener,noreferrer');
                 };
                 return img;
             }

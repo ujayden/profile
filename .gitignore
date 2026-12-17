@@ -14,3 +14,6 @@ yarn-error.log*
 # Build output
 dist/
 build/
+
+# AGENTS related files
+AGENTS.md

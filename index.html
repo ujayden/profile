@@ -71,51 +71,6 @@
             .hint h2{
                 margin-top: 0;
             }
-            #search input {
-                padding: 12px 16px;
-                margin-right: 10px;
-                border: 2px solid #BBB; 
-                border-radius: 8px;
-                width: 60%;
-                font-size: 16px;
-                outline: none; 
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-                box-sizing: border-box;
-            }
-
-            #search input:focus {
-                border-color: #007BFF;
-                box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
-            }
-            #search input:hover {
-                border-color: #999;
-            }
-            #search button {
-                font-size: 16px;
-                color: black;
-                font-weight: bold;
-                font-family: 'Montserrat', sans-serif;
-                padding: 12px 16px;
-                margin-left: 10px;
-                border: 2px solid #BBB;
-                border-radius: 8px;
-                background-color: #F8F8F8;
-                color: #333;
-                cursor: pointer;
-                outline: none;
-                transition: all 0.3s ease;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
-            #search button:hover {
-                background-color: #F0F0F0;
-                border-color: #999;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            }
-            #search button:focus {
-                background-color: #DDEEFF;
-                border-color: #007BFF;
-                box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
-            }
             a{
                 color: #0078ff;
                 text-decoration: none;
@@ -211,14 +166,6 @@
                 }
             }
             @media screen and (max-width: 600px) {
-                #search input {
-                    width: 100%;
-                }
-                #search button {
-                    margin-left: 0;
-                    width: 100%;
-                    margin-top: 10px;
-                }
                 .bt_group {
                     flex-direction: column;
                     row-gap: 10px;
@@ -256,26 +203,6 @@
                 a:hover {
                     color: #5cb8ff;
                 }
-                #search input {
-                    background-color: #1e1e1e;
-                    border-color: #ffffff;
-                    color: #ffffff;
-                }
-                #search button {
-                    background-color: #333333;
-                    border-color: #ffffff;
-                    color: #ffffff;
-                }
-                #search button:hover {
-                    background-color: #4d4d4d;
-                    border-color: #ffffff;
-                    color: #ffffff;
-                }  
-                #search button:focus {
-                    background-color: #333333;
-                    border-color: #ffffff;
-                    color: #ffffff;
-                }
                 .menu_bt {
                     background-color: #333333;
                     border-color: #ffffff;
@@ -295,8 +222,6 @@
 				"fallback": "https://ujayden.com/",
                 "status": "https://status.ujayden.com/"
 			};
-            const remoteConfig = "https://ujayden.com/error_pages/config.json";
-            const canRemoteConfig = true;
 
 			function redirectTo(URLIndex) {
 				if (redirects.hasOwnProperty(URLIndex)) {
