@@ -9,6 +9,7 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
     --color-blue-500: oklch(62.3% 0.214 259.815);
+    --color-gray-50: oklch(98.5% 0.002 247.839);
     --color-gray-300: oklch(87.2% 0.01 258.338);
     --color-black: #000;
     --spacing: 0.25rem;
@@ -4189,13 +4190,22 @@ nav .menu a[aria-current="true"] {
 }
 .hero-bottom-fade {
   position: absolute;
-  bottom: 0;
+  bottom: -2px;
   left: 0;
   width: 100%;
-  height: 10vh;
-  background: linear-gradient(to top, var(--color-base-100, #ffffff), transparent);
+  height: clamp(24px, 5vh, 56px);
+  background: linear-gradient( to top, var(--color-base-100) 0%, var(--color-base-100) 4px, var(--color-base-100) 24%, var(--color-base-100) 48%, var(--color-base-100) 76%, transparent 100% );
+  @supports (color: color-mix(in lab, red, red)) {
+    background: linear-gradient( to top, var(--color-base-100) 0%, var(--color-base-100) 4px, color-mix(in oklab, var(--color-base-100) 85%, transparent) 24%, color-mix(in oklab, var(--color-base-100) 55%, transparent) 48%, color-mix(in oklab, var(--color-base-100) 20%, transparent) 76%, transparent 100% );
+  }
   z-index: 15;
   pointer-events: none;
+}
+#hero + section {
+  position: relative;
+  z-index: 25;
+  margin-top: -2px;
+  background-color: var(--color-base-100);
 }
 .hero-content {
   display: flex;
@@ -4402,17 +4412,8 @@ html, body.theme-page {
 [data-theme="light"] #drawer-nav {
   background-color: oklch(98% 0 0);
 }
-[data-theme="light"] .hero-bottom-fade {
-  height: 22vh;
-  background: linear-gradient( to top, var(--color-base-100) 0%, var(--color-base-100) 30%, var(--color-base-100) 60%, transparent 100% );
-  @supports (color: color-mix(in lab, red, red)) {
-    background: linear-gradient( to top, var(--color-base-100) 0%, color-mix(in oklab, var(--color-base-100) 75%, transparent) 30%, color-mix(in oklab, var(--color-base-100) 30%, transparent) 60%, transparent 100% );
-  }
-}
-@media (max-width: 768px) {
-  [data-theme="light"] .hero-bottom-fade {
-    height: 14vh;
-  }
+[data-theme="light"] footer {
+  background-color: var(--color-gray-50);
 }
 [data-theme="light"] .bg-surface-card, [data-theme="light"] .bg-surface-collapse {
   box-shadow: var(--theme-card-shadow);
@@ -4718,7 +4719,7 @@ html, body.theme-page {
 @layer base {
   :root:has(input.theme-controller[value="light"]:checked),[data-theme="light"] {
     color-scheme: light;
-    --color-base-100: #fcfcfd;
+    --color-base-100: #ffffff;
     --color-base-200: #f4f6f9;
     --color-base-300: #e7ebf0;
     --color-base-content: #18181b;
