@@ -77,15 +77,17 @@ function persistThemePreference(preference) {
     }
 }
 
-function getLocalizedThemeLabel(preference) {
+function getLocalizedString(key, fallback = '') {
     const translations = translationCache[activeLanguage];
-    const key = `theme_${preference}`;
-
     if (translations && typeof translations[key] === 'string') {
         return translations[key];
     }
 
-    return THEME_LABELS[preference] || preference;
+    return fallback;
+}
+
+function getLocalizedThemeLabel(preference) {
+    return getLocalizedString(`theme_${preference}`, THEME_LABELS[preference] || preference);
 }
 
 function syncThemeController(preference) {
@@ -302,6 +304,15 @@ function applyLanguage(languageCode) {
         }
     });
 
+    document.querySelectorAll('[data-i18n-tip]').forEach(element => {
+        const key = element.getAttribute('data-i18n-tip');
+        const value = translations[key];
+
+        if (typeof value === 'string') {
+            element.setAttribute('data-tip', value);
+        }
+    });
+
     syncActiveLanguageOption(languageCode);
     syncThemeController(currentThemePreference);
 }
@@ -354,6 +365,15 @@ function handleLanguageMenuClick(event) {
     const isKeyboardActivation = event.detail === 0;
 
     event.preventDefault();
+    try {
+        localStorage.setItem('identityv-lang', selectedLanguage);
+    } catch (error) {
+        // Ignore storage failures; the language still applies for this session.
+    }
+    const langSelect = document.getElementById('settings_language_select');
+    if (langSelect) {
+        langSelect.value = selectedLanguage;
+    }
     loadLanguage(selectedLanguage);
 
     closeLanguageDropdown({ returnFocus: isKeyboardActivation });
@@ -658,18 +678,18 @@ function initSettingsModal() {
     // Test Connectivity
     if (testConnBtn) {
         testConnBtn.addEventListener('click', async () => {
-            testConnResult.classList.remove('hidden', 'text-green-400', 'text-red-400');
+            testConnResult.classList.remove('hidden', 'text-accent-green', 'text-accent-red');
             testConnResult.textContent = 'Testing...';
             try {
                 const startTime = performance.now();
-                const res = await fetch('http://api.ujayden.com/generate_204', { mode: 'no-cors', cache: 'no-store' });
+                await fetch('https://api.ujayden.com/generate_204', { mode: 'no-cors', cache: 'no-store' });
                 const endTime = performance.now();
                 const latency = Math.round(endTime - startTime);
                 // no-cors will return an opaque response with status 0, which means it reached the server
-                testConnResult.classList.add('text-green-400');
+                testConnResult.classList.add('text-accent-green');
                 testConnResult.textContent = `Connection Successful! (${latency}ms)`;
             } catch (err) {
-                testConnResult.classList.add('text-red-400');
+                testConnResult.classList.add('text-accent-red');
                 testConnResult.textContent = 'Connection Failed.';
             }
         });
@@ -867,10 +887,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     clearTimeout(existingTimer);
                 }
 
-                tooltipWrapper.setAttribute('data-tip', 'Copied!');
+                tooltipWrapper.setAttribute('data-tip', getLocalizedString('copy_id_copied', 'Copied!'));
 
                 const resetTimer = setTimeout(() => {
-                    tooltipWrapper.setAttribute('data-tip', originalTips.get(tooltipWrapper) || '');
+                    const tipKey = tooltipWrapper.getAttribute('data-i18n-tip');
+                    const fallbackTip = originalTips.get(tooltipWrapper) || '';
+                    const restoredTip = tipKey ? getLocalizedString(tipKey, fallbackTip) : fallbackTip;
+                    tooltipWrapper.setAttribute('data-tip', restoredTip);
                     tooltipTimers.delete(tooltipWrapper);
                 }, 1500);
                 tooltipTimers.set(tooltipWrapper, resetTimer);
@@ -951,7 +974,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         topoBase.addTo(map);
         topoLabels.addTo(map);
-        L.marker(mapLocation).addTo(map).openPopup();
+        const mapPinIcon = L.icon({
+            iconUrl: '/idv_assets/images/map-pin.svg',
+            iconSize: [36, 46],
+            iconAnchor: [18, 42],
+            popupAnchor: [0, -38]
+        });
+        L.marker(mapLocation, { icon: mapPinIcon }).addTo(map).openPopup();
 
         // Add Lands Department logo
         L.Control.LandsLogo = L.Control.extend({

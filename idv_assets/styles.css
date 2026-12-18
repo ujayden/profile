@@ -1,5 +1,70 @@
 @import "tailwindcss" source("../");
 @plugin "daisyui";
+
+@theme inline {
+    --color-surface-card: var(--theme-surface-card);
+    --color-surface-subtle: var(--theme-surface-subtle);
+    --color-surface-collapse: var(--theme-surface-collapse);
+    --color-surface-overlay: var(--theme-surface-overlay);
+    --color-surface-input: var(--theme-surface-input);
+    --color-surface-toast: var(--theme-surface-toast);
+    --color-surface-border: var(--theme-surface-border);
+    --color-surface-border-hover: var(--theme-surface-border-hover);
+    --color-surface-border-subtle: var(--theme-surface-border-subtle);
+    --color-surface-border-strong: var(--theme-surface-border-strong);
+    --color-footer-border: var(--theme-footer-border);
+    --color-avatar-border: var(--theme-avatar-border);
+    --color-toast-border: var(--theme-toast-border);
+    --color-accent-blue: var(--theme-accent-blue);
+    --color-accent-blue-hover: var(--theme-accent-blue-hover);
+    --color-accent-blue-content: var(--theme-accent-blue-content);
+    --color-accent-red: var(--theme-accent-red);
+    --color-accent-green: var(--theme-accent-green);
+}
+
+:root,
+[data-theme="light"] {
+    --theme-surface-card: var(--color-base-200);
+    --theme-surface-subtle: color-mix(in oklab, var(--color-base-300) 70%, transparent);
+    --theme-surface-collapse: var(--color-base-200);
+    --theme-surface-overlay: color-mix(in oklab, var(--color-base-200) 85%, transparent);
+    --theme-surface-input: var(--color-base-100);
+    --theme-surface-toast: var(--color-base-200);
+    --theme-surface-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    --theme-surface-border-hover: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+    --theme-surface-border-subtle: color-mix(in oklab, var(--color-base-content) 8%, transparent);
+    --theme-surface-border-strong: color-mix(in oklab, var(--color-base-content) 20%, transparent);
+    --theme-footer-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    --theme-avatar-border: #3b82f6;
+    --theme-toast-border: color-mix(in oklab, var(--theme-accent-blue) 30%, transparent);
+    --theme-accent-blue: #1d4ed8;
+    --theme-accent-blue-hover: #1e40af;
+    --theme-accent-blue-content: #ffffff;
+    --theme-accent-red: #b91c1c;
+    --theme-accent-green: #15803d;
+}
+
+[data-theme="dark"] {
+    --theme-surface-card: #09090b;
+    --theme-surface-subtle: rgba(24, 24, 27, 0.7);
+    --theme-surface-collapse: rgba(24, 24, 27, 0.7);
+    --theme-surface-overlay: rgba(9, 9, 11, 0.8);
+    --theme-surface-input: #18181b;
+    --theme-surface-toast: #18181b;
+    --theme-surface-border: rgba(255, 255, 255, 0.1);
+    --theme-surface-border-hover: rgba(255, 255, 255, 0.15);
+    --theme-surface-border-subtle: rgba(255, 255, 255, 0.05);
+    --theme-surface-border-strong: rgba(255, 255, 255, 0.2);
+    --theme-footer-border: rgba(107, 114, 128, 0.3);
+    --theme-avatar-border: #93c5fd;
+    --theme-toast-border: rgba(59, 130, 246, 0.3);
+    --theme-accent-blue: #60a5fa;
+    --theme-accent-blue-hover: #3b82f6;
+    --theme-accent-blue-content: #09090b;
+    --theme-accent-red: #f87171;
+    --theme-accent-green: #4ade80;
+}
+
 html {
     scroll-padding-top: 4rem;
 }
@@ -10,16 +75,11 @@ html {
     }
 }
 
-/* Apply Montserrat font to the entire site */
-body {
-    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-}
-
-/* Ensure all text elements use Montserrat */
-h1, h2, h3, h4, h5, h6,
-p, span, div, button, a,
-input, textarea, select {
-    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+@layer base {
+    /* Apply Montserrat font to the entire site without overriding utility classes like font-mono */
+    body {
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
 }
 nav {
     /* Position the nav at the top and overlap with content */
@@ -51,26 +111,22 @@ nav.nav-scrolled {
 }
 
 [data-theme="dark"] nav.nav-scrolled {
-    background-color: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: white;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: color-mix(in oklab, var(--color-base-100) 85%, transparent);
 }
 
-nav a,
-nav button,
-nav label {
+nav a:not(.menu a),
+nav button:not(.menu button),
+nav label:not(.menu label) {
     color: inherit;
     text-decoration: none;
     transition: opacity 0.3s ease;
 }
 
-nav a:hover {
+nav a:not(.menu a):hover {
     opacity: 0.7;
 }
 
-nav ul {
+nav ul:not(.menu) {
     /* Display list items horizontally */
     display: flex;
     gap: 15px; /* Spacing between links */
@@ -79,12 +135,19 @@ nav ul {
     padding: 0;
 }
 
-nav ul li a {
-    text-decoration: none;
-}
-
 nav .menu {
     color: var(--color-base-content);
+    --menu-active-bg: color-mix(in oklab, var(--theme-accent-blue) 12%, transparent);
+    --menu-active-fg: var(--theme-accent-blue);
+}
+
+[data-theme="dark"] nav .menu {
+    --menu-active-bg: color-mix(in oklab, var(--theme-accent-blue) 18%, transparent);
+    --menu-active-fg: var(--theme-accent-blue);
+}
+
+nav .menu a[aria-current="true"] {
+    font-weight: 600;
 }
 
 
@@ -115,11 +178,42 @@ nav .menu {
     position: absolute;
     top: 0;
     left: 0;
-    width: 40%;
+    width: 60%;
     height: 100%;
-    background: linear-gradient(to right, rgba(20, 25, 35, 0.90), transparent);
+    background: linear-gradient(
+        to right,
+        rgba(15, 20, 30, 0.88) 0%,
+        rgba(15, 20, 30, 0.68) 45%,
+        rgba(15, 20, 30, 0.25) 75%,
+        transparent 100%
+    );
     z-index: 10;
     pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+    .hero-gradient-overlay {
+        width: 80%;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero-gradient-overlay {
+        width: 100%;
+        background:
+            linear-gradient(
+                to right,
+                rgba(15, 20, 30, 0.82) 0%,
+                rgba(15, 20, 30, 0.56) 55%,
+                rgba(15, 20, 30, 0.24) 100%
+            ),
+            linear-gradient(
+                to top,
+                rgba(15, 20, 30, 0.55) 0%,
+                rgba(15, 20, 30, 0.12) 55%,
+                transparent 100%
+            );
+    }
 }
 
 .hero-bottom-fade {
@@ -153,6 +247,7 @@ nav .menu {
     font-weight: 500;
     line-height: 1.1;
     margin-bottom: 0.25rem;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 768px) {
@@ -164,7 +259,7 @@ nav .menu {
 .hero-content h1 {
     font-size: 5rem;
     font-weight: 700;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 768px) {
@@ -179,6 +274,7 @@ nav .menu {
     font-weight: 400;
     opacity: 0.9;
     color: var(--color-gray-300);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 768px) {
@@ -238,9 +334,14 @@ footer a, .faq-link {
     justify-content: center;
 }
 
-footer a:hover, .faq-link:hover {
+footer a:hover {
     transform: translateY(-2px);
-    color: var(--color-blue-400, #60a5fa);
+    color: var(--color-accent-blue);
+}
+
+.faq-link:hover {
+    transform: translateY(-2px);
+    color: var(--color-accent-blue-hover);
 }
 
 footer a::after, .faq-link::after {
@@ -275,74 +376,13 @@ h1{
 
 .section-heading::after {
     content: "";
-    @apply absolute bottom-0 left-0 w-16 h-1.5 bg-blue-400 rounded-full;
+    @apply absolute bottom-0 left-0 w-16 h-1.5 bg-accent-blue rounded-full;
 }
 
 html,
 body.theme-page {
     background-color: var(--color-base-100);
     color: var(--color-base-content);
-}
-
-/* Only remap the hardcoded dark surfaces in light theme.
-   Dark theme keeps the original depth and contrast. */
-html[data-theme="light"] body.theme-page [class*="bg-zinc-950"] {
-    background-color: var(--color-base-200);
-}
-
-html[data-theme="light"] body.theme-page [class*="bg-zinc-950/80"] {
-    background-color: color-mix(in oklab, var(--color-base-100) 82%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="bg-zinc-900"] {
-    background-color: var(--color-base-300);
-}
-
-html[data-theme="light"] body.theme-page [class*="border-white/10"],
-html[data-theme="light"] body.theme-page [class*="border-white/20"],
-html[data-theme="light"] body.theme-page [class*="border-gray-500/30"] {
-    border-color: color-mix(in oklab, var(--color-base-content) 12%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="border-white/5"] {
-    border-color: color-mix(in oklab, var(--color-base-content) 8%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="bg-white/10"] {
-    background-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="hover:border-white/15"]:hover {
-    border-color: color-mix(in oklab, var(--color-base-content) 16%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="hover:bg-white/5"]:hover {
-    background-color: color-mix(in oklab, var(--color-base-content) 5%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="hover:text-zinc-200"]:hover {
-    color: color-mix(in oklab, var(--color-base-content) 82%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="text-zinc-100"] {
-    color: var(--color-base-content);
-}
-
-html[data-theme="light"] body.theme-page [class*="text-zinc-300"],
-html[data-theme="light"] body.theme-page [class*="text-gray-300"] {
-    color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="text-zinc-400"] {
-    color: color-mix(in oklab, var(--color-base-content) 64%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="text-zinc-500"] {
-    color: color-mix(in oklab, var(--color-base-content) 52%, transparent);
-}
-
-html[data-theme="light"] body.theme-page [class*="text-zinc-600"] {
-    color: color-mix(in oklab, var(--color-base-content) 44%, transparent);
 }
 
 .theme-trigger {
