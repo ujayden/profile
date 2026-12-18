@@ -108,7 +108,7 @@ nav {
     right: 0;
     width: 100%;
     z-index: 1000; /* Ensure it stays above other content */
-    padding: 1rem 2rem;
+    @apply py-4 px-4 sm:px-6 md:px-8;
     box-sizing: border-box;
     transition: background-color 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease;
     
@@ -118,6 +118,7 @@ nav {
     align-items: center;
     background-color: transparent;
     color: white;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
     border-bottom: 1px solid transparent; /* Placeholder to prevent shift */
 }
 
@@ -126,6 +127,7 @@ nav.nav-scrolled {
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--color-base-content);
+    text-shadow: none;
     border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
 }
 
@@ -156,6 +158,7 @@ nav ul:not(.menu) {
 
 nav .menu {
     color: var(--color-base-content);
+    text-shadow: none;
     --menu-active-bg: color-mix(in oklab, var(--theme-accent-blue) 12%, transparent);
     --menu-active-fg: var(--theme-accent-blue);
 }
@@ -174,14 +177,16 @@ nav .menu a[aria-current="true"] {
 #hero {
     width: 100%;
     height: 100vh;
-    min-height: 400px;
+    height: 100svh;
+    min-height: 360px;
     overflow: hidden;
     position: relative;
 }
 
-@media (max-width: 768px) {
+@media (orientation: portrait) {
     #hero {
-        height: 60vh;
+        height: clamp(380px, 60vh, 680px);
+        height: clamp(380px, 60svh, 680px);
     }
 }
 
@@ -210,13 +215,13 @@ nav .menu a[aria-current="true"] {
     pointer-events: none;
 }
 
-@media (max-width: 1024px) {
+@media (width < 64rem) {
     .hero-gradient-overlay {
         width: 80%;
     }
 }
 
-@media (max-width: 768px) {
+@media (width < 48rem) {
     .hero-gradient-overlay {
         width: 100%;
         background:
@@ -302,7 +307,6 @@ nav .menu a[aria-current="true"] {
     }
 }
 
-
 .hero-content p:not(.hero-greeting) {
     font-size: 1.3rem;
     font-weight: 400;
@@ -355,7 +359,14 @@ nav .menu a[aria-current="true"] {
 }
 
 .section {
-    @apply p-4 sm:p-6 md:p-10 lg:p-16;
+    @apply py-8 px-4 sm:py-10 sm:px-6 md:p-10 lg:p-16;
+}
+
+#map.map-ready {
+    width: 100%;
+    height: clamp(240px, 45vh, 400px);
+    border-radius: 0.5rem;
+    z-index: 0;
 }
 
 /* Footer Link Styles */
@@ -405,7 +416,7 @@ h1{
 }
 
 .section-heading {
-    @apply text-4xl md:text-5xl font-bold relative pb-3 mb-6;
+    @apply text-4xl md:text-5xl font-bold relative pb-3 md:mb-6;
 }
 
 .section-heading::after {

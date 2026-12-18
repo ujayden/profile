@@ -955,7 +955,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!mapContainer || !loadMap) return;
 
-    mapContainer.setAttribute('style', 'height: 400px; width: 100%; border-radius: 0.5rem; z-index: 0;');
+    mapContainer.classList.add('map-ready');
     const mapLocation = [22.3040, 114.1790];
 
     function initMap() {
