@@ -1,5 +1,18 @@
 @import "tailwindcss" source("../");
+@source not "../proposals";
 @plugin "daisyui";
+
+@plugin "daisyui/theme" {
+    name: "light";
+    default: false;
+    prefersdark: false;
+    color-scheme: light;
+
+    --color-base-100: #fcfcfd;
+    --color-base-200: #f4f6f9;
+    --color-base-300: #e7ebf0;
+    --color-base-content: #18181b;
+}
 
 @theme inline {
     --color-surface-card: var(--theme-surface-card);
@@ -24,24 +37,30 @@
 
 :root,
 [data-theme="light"] {
-    --theme-surface-card: var(--color-base-200);
-    --theme-surface-subtle: color-mix(in oklab, var(--color-base-300) 70%, transparent);
-    --theme-surface-collapse: var(--color-base-200);
-    --theme-surface-overlay: color-mix(in oklab, var(--color-base-200) 85%, transparent);
-    --theme-surface-input: var(--color-base-100);
-    --theme-surface-toast: var(--color-base-200);
-    --theme-surface-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
-    --theme-surface-border-hover: color-mix(in oklab, var(--color-base-content) 16%, transparent);
-    --theme-surface-border-subtle: color-mix(in oklab, var(--color-base-content) 8%, transparent);
-    --theme-surface-border-strong: color-mix(in oklab, var(--color-base-content) 20%, transparent);
-    --theme-footer-border: color-mix(in oklab, var(--color-base-content) 12%, transparent);
+    --theme-surface-card: #ffffff;
+    --theme-surface-subtle: #f8fafc;
+    --theme-surface-collapse: #ffffff;
+    --theme-surface-overlay: rgb(255 255 255 / 0.70);
+    --theme-surface-input: #ffffff;
+    --theme-surface-toast: #ffffff;
+    --theme-surface-border: rgb(15 23 42 / 0.09);
+    --theme-surface-border-hover: rgb(15 23 42 / 0.16);
+    --theme-surface-border-subtle: rgb(15 23 42 / 0.06);
+    --theme-surface-border-strong: rgb(15 23 42 / 0.22);
+    --theme-footer-border: rgb(15 23 42 / 0.10);
     --theme-avatar-border: #3b82f6;
-    --theme-toast-border: color-mix(in oklab, var(--theme-accent-blue) 30%, transparent);
+    --theme-toast-border: color-mix(in oklab, var(--theme-accent-blue) 35%, transparent);
     --theme-accent-blue: #1d4ed8;
     --theme-accent-blue-hover: #1e40af;
     --theme-accent-blue-content: #ffffff;
     --theme-accent-red: #b91c1c;
     --theme-accent-green: #15803d;
+    --theme-card-shadow:
+        0 1px 2px rgb(15 23 42 / 0.05),
+        0 6px 20px -8px rgb(15 23 42 / 0.10);
+    --theme-card-shadow-hover:
+        0 2px 4px rgb(15 23 42 / 0.06),
+        0 12px 28px -10px rgb(15 23 42 / 0.16);
 }
 
 [data-theme="dark"] {
@@ -421,4 +440,65 @@ body.theme-page {
 .theme-swap[data-theme-state="light"] [data-theme-icon="light"],
 .theme-swap[data-theme-state="dark"] [data-theme-icon="dark"] {
     display: inline-flex;
+}
+
+/* Light Theme Enhancements (scoped to [data-theme="light"]; dark theme untouched) */
+[data-theme="light"] nav.nav-scrolled {
+    background-color: color-mix(in oklab, var(--color-base-100) 85%, transparent);
+}
+
+[data-theme="light"] #drawer-nav {
+    background-color: oklch(98% 0 0);
+}
+
+[data-theme="light"] .hero-bottom-fade {
+    height: 22vh;
+    background: linear-gradient(
+        to top,
+        var(--color-base-100) 0%,
+        color-mix(in oklab, var(--color-base-100) 75%, transparent) 30%,
+        color-mix(in oklab, var(--color-base-100) 30%, transparent) 60%,
+        transparent 100%
+    );
+}
+
+@media (max-width: 768px) {
+    [data-theme="light"] .hero-bottom-fade {
+        height: 14vh;
+    }
+}
+
+[data-theme="light"] .bg-surface-card,
+[data-theme="light"] .bg-surface-collapse {
+    box-shadow: var(--theme-card-shadow);
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="light"] .bg-surface-card:hover {
+    box-shadow: var(--theme-card-shadow-hover);
+}
+
+[data-theme="light"] .bg-surface-subtle {
+    box-shadow: none;
+}
+
+[data-theme="light"] #first_copy_alert {
+    box-shadow:
+        0 4px 8px rgb(15 23 42 / 0.06),
+        0 18px 40px -12px rgb(15 23 42 / 0.22);
+}
+
+[data-theme="light"] #profile-card .glightbox {
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 1px rgb(15 23 42 / 0.10);
+}
+
+[data-theme="light"] .text-base-content\/65 {
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+
+[data-theme="light"] :where(a, button, label[role="button"], input, textarea, summary):where(:focus-visible) {
+    outline: 2px solid var(--color-accent-blue);
+    outline-offset: 3px;
+    border-radius: 4px;
 }
