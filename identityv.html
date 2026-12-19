@@ -27,13 +27,13 @@
 </head>
 <body class="theme-page" tabindex="-1">
 <div class="drawer">
-    <input id="my-drawer" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" />
+    <input id="drawer-toggle" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" />
     <div class="drawer-content flex flex-col">
 <header>
     <nav>
         <ul class="flex items-center">
             <li class="relative flex items-center mr-2">
-                <button type="button" id="drawer-btn" aria-label="Open menu" data-i18n-aria-label="menu_open" aria-expanded="false" aria-controls="drawer-nav" class="hover:text-current !flex items-center cursor-pointer appearance-none bg-transparent border-0 p-0"><i class="ti ti-menu-2 text-xl leading-none" aria-hidden="true"></i></button>
+                <button type="button" id="drawer-open-btn" aria-label="Open menu" data-i18n-aria-label="menu_open" aria-expanded="false" aria-controls="drawer-nav" class="hover:text-current !flex items-center cursor-pointer appearance-none bg-transparent border-0 p-0"><i class="ti ti-menu-2 text-xl leading-none" aria-hidden="true"></i></button>
             </li>
             <li class="hidden md:block"><a href="#profile-card" data-i18n="nav_profile_card">Profile Card</a></li>
             <li class="hidden md:block"><a href="#gameplay-stats" data-i18n="nav_gameplay_stats">Stats</a></li>
@@ -282,7 +282,7 @@
                 </div>
                 <div class="collapse-content flex flex-col gap-4"> 
                     <p data-i18n="fun_fact_a3">I am from Hong Kong! I can speak Cantonese, English, and Mandarin, so feel free to communicate with me in any of these languages!</p>
-                    <div id="map" class="relative"></div>
+                    <div id="location-map" class="relative"></div>
                 </div>
             </div>
             <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
@@ -418,20 +418,20 @@
                 
                 <form id="contact-form" class="space-y-6 opacity-20 pointer-events-none" inert>
                     <div class="w-full">
-                        <label for="name" class="label">
+                        <label for="contact-name" class="label">
                             <span data-i18n="name_label" class="text-base-content/80">Name</span>
                         </label>
-                        <input type="text" id="name" data-i18n-placeholder="name_placeholder" placeholder="Your Nickname" class="input w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue" required />
+                        <input type="text" id="contact-name" data-i18n-placeholder="name_placeholder" placeholder="Your Nickname" class="input w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue" required />
                     </div>
                     <div class="w-full">
-                        <label for="content" class="label">
+                        <label for="contact-message" class="label">
                             <span data-i18n="message_content_label" class="text-base-content/80">Message Content</span>
                         </label>
-                        <textarea id="content" data-i18n-placeholder="message_placeholder" class="textarea h-32 w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue resize-none" placeholder="Type your message here..." required></textarea>
+                        <textarea id="contact-message" data-i18n-placeholder="message_placeholder" class="textarea h-32 w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue resize-none" placeholder="Type your message here..." required></textarea>
                     </div>
                     <div>
                         <label class="label cursor-pointer justify-start gap-4">
-                            <input type="checkbox" id="privacy-policy" class="checkbox border-surface-border-strong checked:bg-accent-blue checked:text-accent-blue-content checked:border-accent-blue" required />
+                            <input type="checkbox" id="contact-privacy-consent" class="checkbox border-surface-border-strong checked:bg-accent-blue checked:text-accent-blue-content checked:border-accent-blue" required />
                             <span data-i18n-slots="agree_terms_text" class="text-base-content/70 whitespace-normal text-left">I agree to the <a data-i18n-slot="privacy" href="https://www.ujayden.com/privacy-policy" target="_blank" rel="noopener noreferrer" class="faq-link text-accent-blue">Privacy Policy</a> and <a data-i18n-slot="terms" href="https://www.ujayden.com/terms-of-service" target="_blank" rel="noopener noreferrer" class="faq-link text-accent-blue">Terms of Service</a></span>
                         </label>
                     </div>
@@ -464,8 +464,8 @@
         </div>
     </footer>
 <!-- First Copy Request Alert -->
-<div class="toast toast-top toast-center z-40 mt-16 pointer-events-none" style="display: none;" id="toast_container">
-    <div id="first_copy_alert" class="alert bg-surface-toast border border-toast-border text-base-content/80 shadow-xl transition-all duration-500 ease-out -translate-y-10 opacity-0">
+<div class="toast toast-top toast-center z-40 mt-16 pointer-events-none" style="display: none;" id="toast-container">
+    <div id="copy-id-alert" class="alert bg-surface-toast border border-toast-border text-base-content/80 shadow-xl transition-all duration-500 ease-out -translate-y-10 opacity-0">
         <i class="ti ti-info-circle text-accent-blue text-2xl"></i>
         <div class="text-left font-sans">
             <h3 data-i18n="copy_alert_title" class="font-bold text-base-content">Copied to clipboard! But......</h3>
@@ -475,7 +475,7 @@
 </div>
     </div> <!-- drawer-content -->
     <div class="drawer-side z-[1000] !fixed">
-        <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+        <label for="drawer-toggle" aria-label="close sidebar" class="drawer-overlay"></label>
         <ul id="drawer-nav" tabindex="-1" class="menu bg-base-200 text-base-content min-h-full w-80 p-4 gap-2 text-lg focus:outline-none">
             <!-- Navigation Links -->
             <li><a href="#profile-card" data-i18n="nav_profile_card"><i class="ti ti-id text-xl mr-2" aria-hidden="true"></i> Profile Card</a></li>
@@ -495,13 +495,13 @@
             <li class="min-[375px]:hidden"><button type="button" id="drawer-close-btn" data-i18n="drawer_close_menu" class="cursor-pointer flex items-center"><i class="ti ti-x text-xl mr-2" aria-hidden="true"></i> Close Menu</button></li>
             <li></li>
             <!-- Control -->
-            <li><button type="button" id="settings_modal_trigger" data-i18n="drawer_settings"><i class="ti ti-chisel text-xl mr-2" aria-hidden="true"></i> Settings</button></li>
+            <li><button type="button" id="settings-modal-trigger" data-i18n="drawer_settings"><i class="ti ti-chisel text-xl mr-2" aria-hidden="true"></i> Settings</button></li>
         </ul>
     </div>
 </div> <!-- drawer -->
 
 <!-- Settings Modal -->
-<dialog id="settings_modal" class="modal modal-bottom sm:modal-middle">
+<dialog id="settings-modal" class="modal modal-bottom sm:modal-middle">
     <div class="modal-box relative">
         <form method="dialog">
             <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close"><i class="ti ti-x text-lg"></i></button>
@@ -514,7 +514,7 @@
             
             <div class="flex items-center justify-between gap-3">
                 <span class="text-sm font-medium" data-i18n="settings_theme_label">Theme</span>
-                <select id="settings_theme_select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
+                <select id="settings-theme-select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
                     <option value="auto" data-i18n="theme_auto">Auto</option>
                     <option value="light" data-i18n="theme_light">Light</option>
                     <option value="dark" data-i18n="theme_dark">Dark</option>
@@ -523,7 +523,7 @@
             
             <div class="flex items-center justify-between gap-3">
                 <span class="text-sm font-medium" data-i18n="settings_language_label">Language</span>
-                <select id="settings_language_select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
+                <select id="settings-language-select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
                     <option value="auto" data-i18n="lang_auto">Auto</option>
                     <option value="en">English</option>
                     <option value="zh-Hant">繁體中文</option>
@@ -540,12 +540,12 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span data-i18n="settings_connectivity_check">Connectivity Check</span>
-                        <button type="button" id="test_connectivity_btn" class="btn btn-xs" data-i18n="settings_test_btn">Test</button>
+                        <button type="button" id="settings-connectivity-btn" class="btn btn-xs" data-i18n="settings_test_btn">Test</button>
                     </div>
-                    <div id="test_connectivity_result" class="text-xs hidden text-right w-full"></div>
+                    <div id="settings-connectivity-result" class="text-xs hidden text-right w-full"></div>
                 </div>
                 <div class="border-t border-base-300 pt-3">
-                    <button type="button" id="settings_clear_btn" class="btn btn-sm btn-outline btn-error w-full" data-i18n="settings_clear_btn">Clear Saved Settings</button>
+                    <button type="button" id="settings-clear-btn" class="btn btn-sm btn-outline btn-error w-full" data-i18n="settings_clear_btn">Clear Saved Settings</button>
                 </div>
             </div>
         </details>
@@ -553,7 +553,7 @@
         <!-- About Site Section -->
         <div class="space-y-2 mb-2 text-sm text-base-content/80">
             <h4 class="font-semibold text-base-content border-b border-base-300 pb-1" data-i18n="settings_about_title">About Site</h4>
-            <p data-i18n="footer_version">Last updated: December 19, 2026. Site version: 3.0</p>
+            <p data-i18n="footer_version">Last updated: December 19, 2026. Site version: 3.1</p>
             <p><span data-i18n="settings_about_libraries">This site was built with these libraries:</span> Tailwind CSS, DaisyUI, Glightbox, Leaflet.</p>
         </div>
     </div>

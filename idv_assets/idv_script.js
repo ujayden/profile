@@ -419,7 +419,7 @@ function handleLanguageMenuClick(event) {
     } catch (error) {
         // Ignore storage failures; the language still applies for this session.
     }
-    const langSelect = document.getElementById('settings_language_select');
+    const langSelect = document.getElementById('settings-language-select');
     if (langSelect) {
         langSelect.value = selectedLanguage;
     }
@@ -662,18 +662,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initSettingsModal() {
-    const modal = document.getElementById('settings_modal');
-    const themeSelect = document.getElementById('settings_theme_select');
-    const langSelect = document.getElementById('settings_language_select');
-    const clearBtn = document.getElementById('settings_clear_btn');
+    const modal = document.getElementById('settings-modal');
+    const themeSelect = document.getElementById('settings-theme-select');
+    const langSelect = document.getElementById('settings-language-select');
+    const clearBtn = document.getElementById('settings-clear-btn');
     
-    const testConnBtn = document.getElementById('test_connectivity_btn');
-    const testConnResult = document.getElementById('test_connectivity_result');
+    const testConnBtn = document.getElementById('settings-connectivity-btn');
+    const testConnResult = document.getElementById('settings-connectivity-result');
     
     if (!modal) return;
 
     // Sync state when modal opens
-    const modalTrigger = document.getElementById('settings_modal_trigger');
+    const modalTrigger = document.getElementById('settings-modal-trigger');
     if (modalTrigger) {
         modalTrigger.addEventListener('click', (e) => {
             e.preventDefault();
@@ -753,8 +753,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
     const drawerLinks = document.querySelectorAll('.drawer-side .menu a');
-    const drawerToggle = document.getElementById('my-drawer');
-    const drawerBtn = document.getElementById('drawer-btn');
+    const drawerToggle = document.getElementById('drawer-toggle');
+    const drawerBtn = document.getElementById('drawer-open-btn');
     const drawerCloseBtn = document.getElementById('drawer-close-btn');
     const drawerNav = document.getElementById('drawer-nav');
     const drawerContent = document.querySelector('.drawer-content');
@@ -793,7 +793,7 @@ document.addEventListener('DOMContentLoaded', () => {
             skipFocusReturnOnClose = false;
 
             if (shouldRestoreFocus && drawerBtn && typeof drawerBtn.focus === 'function') {
-                const settingsModal = document.getElementById('settings_modal');
+                const settingsModal = document.getElementById('settings-modal');
                 if (!settingsModal?.open) {
                     drawerBtn.focus({ preventScroll: true });
                 }
@@ -854,7 +854,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const settingsModalTrigger = document.getElementById('settings_modal_trigger');
+    const settingsModalTrigger = document.getElementById('settings-modal-trigger');
     if (settingsModalTrigger) {
         settingsModalTrigger.addEventListener('click', () => {
             setDrawerOpen(false, { restoreFocus: false });
@@ -884,8 +884,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // Copy ID functionality with tooltip and first-time alert
 document.addEventListener('DOMContentLoaded', () => {
     const copyBtns = document.querySelectorAll('.copy-id-btn');
-    const firstCopyAlert = document.getElementById('first_copy_alert');
-    const toastContainer = document.getElementById('toast_container');
+    const firstCopyAlert = document.getElementById('copy-id-alert');
+    const toastContainer = document.getElementById('toast-container');
     const tooltipTimers = new WeakMap();
     const originalTips = new WeakMap();
     let hasShownAlert = false;
@@ -1011,7 +1011,7 @@ let map;
 let mapInitialized = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-    const mapContainer = document.getElementById('map');
+    const mapContainer = document.getElementById('location-map');
     const collapse = mapContainer?.closest('.collapse');
     const toggle = collapse?.querySelector('input[type="checkbox"]');
 
@@ -1023,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function initMap() {
         if (mapInitialized) return;
 
-        map = L.map('map').setView(mapLocation, 13);
+        map = L.map('location-map').setView(mapLocation, 13);
 
         const topoBase = L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png', {
             maxZoom: 20,

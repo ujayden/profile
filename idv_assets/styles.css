@@ -160,14 +160,16 @@ nav ul:not(.menu) {
     padding: 0;
 }
 
-nav .menu {
+nav .menu,
+#drawer-nav {
     color: var(--color-base-content);
     text-shadow: none;
     --menu-active-bg: color-mix(in oklab, var(--theme-accent-blue) 12%, transparent);
     --menu-active-fg: var(--theme-accent-blue);
 }
 
-[data-theme="dark"] nav .menu {
+[data-theme="dark"] nav .menu,
+[data-theme="dark"] #drawer-nav {
     --menu-active-bg: color-mix(in oklab, var(--theme-accent-blue) 18%, transparent);
     --menu-active-fg: var(--theme-accent-blue);
 }
@@ -375,7 +377,7 @@ nav .menu [aria-current="true"] {
     margin-inline: auto;
 }
 
-#map.map-ready {
+#location-map.map-ready {
     width: 100%;
     height: clamp(240px, 45vh, 400px);
     border-radius: 0.5rem;
@@ -508,7 +510,7 @@ body.theme-page {
     box-shadow: none;
 }
 
-[data-theme="light"] #first_copy_alert {
+[data-theme="light"] #copy-id-alert {
     box-shadow:
         0 4px 8px rgb(15 23 42 / 0.06),
         0 18px 40px -12px rgb(15 23 42 / 0.22);
