@@ -84,6 +84,10 @@
     --theme-accent-green: #4ade80;
 }
 
+:root {
+    --page-max-width: 120rem; /* 1920px: untouched up to Full HD 100% / Mac 4K 200%, caps 2K+ / zoom-out */
+}
+
 html {
     scroll-padding-top: 4rem;
 }
@@ -168,7 +172,7 @@ nav .menu {
     --menu-active-fg: var(--theme-accent-blue);
 }
 
-nav .menu a[aria-current="true"] {
+nav .menu [aria-current="true"] {
     font-weight: 600;
 }
 
@@ -360,6 +364,15 @@ nav .menu a[aria-current="true"] {
 
 .section {
     @apply py-8 px-4 sm:py-10 sm:px-6 md:p-10 lg:p-16;
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+}
+
+.footer-inner {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
 }
 
 #map.map-ready {
@@ -506,11 +519,15 @@ body.theme-page {
     box-shadow: 0 0 0 1px rgb(15 23 42 / 0.10);
 }
 
+[data-theme="light"] .text-base-content\/55 {
+    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+}
+
 [data-theme="light"] .text-base-content\/65 {
     color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
 }
 
-[data-theme="light"] :where(a, button, label[role="button"], input, textarea, summary):where(:focus-visible) {
+[data-theme="light"] :where(a, button, input, textarea, summary):where(:focus-visible) {
     outline: 2px solid var(--color-accent-blue);
     outline-offset: 3px;
     border-radius: 4px;

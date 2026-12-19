@@ -193,6 +193,55 @@ function setLocalizedTextNode(element, value) {
     element.textContent = value;
 }
 
+const i18nSlotTemplates = new WeakMap();
+
+function getSlotTemplates(element) {
+    let templates = i18nSlotTemplates.get(element);
+    if (!templates) {
+        templates = new Map();
+        element.querySelectorAll('[data-i18n-slot]').forEach(slotEl => {
+            const name = slotEl.getAttribute('data-i18n-slot');
+            if (name) {
+                templates.set(name, slotEl.cloneNode(false));
+            }
+        });
+        i18nSlotTemplates.set(element, templates);
+    }
+    return templates;
+}
+
+function setLocalizedSlots(element, templateString) {
+    const templates = getSlotTemplates(element);
+    const fragment = document.createDocumentFragment();
+    const tokenRegex = /<([a-zA-Z0-9_-]+)>([\s\S]*?)<\/\1>/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = tokenRegex.exec(templateString)) !== null) {
+        if (match.index > lastIndex) {
+            fragment.appendChild(document.createTextNode(templateString.slice(lastIndex, match.index)));
+        }
+
+        const [, slotName, slotText] = match;
+        const templateNode = templates.get(slotName);
+        if (templateNode) {
+            const clone = templateNode.cloneNode(false);
+            clone.textContent = slotText;
+            fragment.appendChild(clone);
+        } else {
+            fragment.appendChild(document.createTextNode(slotText));
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+    }
+
+    if (lastIndex < templateString.length) {
+        fragment.appendChild(document.createTextNode(templateString.slice(lastIndex)));
+    }
+
+    element.replaceChildren(fragment);
+}
+
 function normalizeLanguageCode(languageCode) {
     if (!languageCode) {
         return 'en';
@@ -273,12 +322,12 @@ function applyLanguage(languageCode) {
         setLocalizedTextNode(element, value);
     });
 
-    document.querySelectorAll('[data-i18n-html]').forEach(element => {
-        const key = element.getAttribute('data-i18n-html');
+    document.querySelectorAll('[data-i18n-slots]').forEach(element => {
+        const key = element.getAttribute('data-i18n-slots');
         const value = translations[key];
 
         if (typeof value === 'string') {
-            element.innerHTML = value;
+            setLocalizedSlots(element, value);
         }
     });
 
@@ -765,20 +814,15 @@ document.addEventListener('DOMContentLoaded', () => {
     drawerToggle.addEventListener('change', syncDrawerState);
 
     if (drawerBtn) {
-        drawerBtn.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setDrawerOpen(!drawerToggle.checked, { byKeyboard: true });
-            }
+        drawerBtn.addEventListener('click', (event) => {
+            const isKeyboardActivation = event.detail === 0;
+            setDrawerOpen(!drawerToggle.checked, { byKeyboard: isKeyboardActivation });
         });
     }
 
     if (drawerCloseBtn) {
-        drawerCloseBtn.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setDrawerOpen(false, { restoreFocus: true });
-            }
+        drawerCloseBtn.addEventListener('click', () => {
+            setDrawerOpen(false, { restoreFocus: true });
         });
     }
 
@@ -796,6 +840,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     setDrawerOpen(false, { restoreFocus: false });
                 });
             }
+        });
+    }
+
+    const backToTopBtn = document.getElementById('back-to-top-btn');
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+            setDrawerOpen(false, { restoreFocus: false });
+            window.scrollTo({ top: 0 });
+            if (window.location.hash) {
+                history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+            }
+        });
+    }
+
+    const settingsModalTrigger = document.getElementById('settings_modal_trigger');
+    if (settingsModalTrigger) {
+        settingsModalTrigger.addEventListener('click', () => {
+            setDrawerOpen(false, { restoreFocus: false });
         });
     }
 });
