@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="36" height="46" viewBox="0 0 36 46"
+     role="img" aria-labelledby="pin-title">
+  <title id="pin-title">Map pin</title>
+  <path
+    d="M18 4C10.82 4 5 9.82 5 17C5 26.2 15.2 37.8 17.35 41.8C17.64 42.34 18.36 42.34 18.65 41.8C20.8 37.8 31 26.2 31 17C31 9.82 25.18 4 18 4Z"
+    fill="#3B82F6"
+    stroke="#1D4ED8"
+    stroke-width="1.5"
+    stroke-linejoin="round"
+  />
+  <circle cx="18" cy="17" r="5" fill="#FFFFFF" />
+</svg>

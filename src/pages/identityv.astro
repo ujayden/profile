@@ -1,0 +1,569 @@
+---
+import '../styles/idv.css';
+---
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="uJayden's IdentityV Profile" />
+    <meta property="og:description" content="See my IdentityV profile, including statistics and more!" />
+    <meta property="og:image" content="https://hub.ujayden.com/idv_assets/images/hero_image.webp" />
+    <meta property="og:url" content="https://hub.ujayden.com/identityv" />
+    <meta property="og:type" content="website" />
+    <meta name="robots" content="index, follow">
+    <title data-i18n="page_title">uJayden's IdentityV Profile</title>
+    <meta name="description" content="See uJayden's IdentityV profile, including statistics and more.">
+    <link rel="icon" type="image/webp" href="/idv_assets/images/ujayden-logo-safe.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400..700&family=Noto+Sans+SC:wght@400..700&family=Plus+Jakarta+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <script is:inline src="/idv_assets/idv_bootstrap.js"></script>
+    <link rel="stylesheet" href="/libraries/glightbox/glightbox.min.css">
+    <link rel="preload" href="/libraries/leaflet/leaflet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/libraries/leaflet/leaflet.css"></noscript>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.56.0/dist/tabler-icons.min.css" />
+    <script is:inline src="/libraries/glightbox/glightbox.min.js" defer></script>
+    <script is:inline src="/libraries/leaflet/leaflet.js" defer></script>
+    <script is:inline src="/idv_assets/idv_script.js" defer></script>
+</head>
+<body class="theme-page" tabindex="-1">
+<div class="drawer">
+    <input id="drawer-toggle" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" />
+    <div class="drawer-content flex flex-col">
+<header>
+    <nav>
+        <ul class="flex items-center">
+            <li class="relative flex items-center">
+                <button type="button" id="drawer-open-btn" aria-label="Open menu" data-i18n-aria-label="menu_open" aria-expanded="false" aria-controls="drawer-nav" class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer appearance-none bg-transparent border-0 p-0"><i class="ti ti-menu-2 inline-flex items-center justify-center text-xl leading-none" aria-hidden="true"></i></button>
+            </li>
+            <li class="hidden md:flex md:items-center"><a href="#profile-card" data-i18n="nav_profile_card">Profile Card</a></li>
+            <li class="hidden md:flex md:items-center"><a href="#gameplay-stats" data-i18n="nav_gameplay_stats">Stats</a></li>
+            <li class="hidden md:flex md:items-center"><a href="#about" data-i18n="nav_about">About</a></li>
+        </ul>
+        <ul class="flex items-center">
+            <li class="hidden md:flex md:items-center"><a href="/" data-i18n="nav_hub">Hub</a></li>
+            <li class="hidden md:flex md:items-center"><a href="https://ujayden.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_my_site">My Site</a></li>
+            <li class="relative flex items-center">
+                <button type="button" id="theme-toggle-trigger" data-theme-state="auto" class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer theme-trigger theme-swap" aria-label="Theme">
+                    <span class="theme-swap-icon-stack" aria-hidden="true">
+                        <i data-theme-icon="auto" class="ti ti-device-desktop theme-trigger-icon theme-swap-icon"></i>
+                        <i data-theme-icon="light" class="ti ti-sun theme-trigger-icon theme-swap-icon"></i>
+                        <i data-theme-icon="dark" class="ti ti-moon theme-trigger-icon theme-swap-icon"></i>
+                    </span>
+                </button>
+            </li>
+            <li id="language-dropdown" class="dropdown dropdown-end dropdown-hover !flex items-center">
+                <button
+                    type="button"
+                    id="language-dropdown-trigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="language-dropdown-menu"
+                    aria-label="Language"
+                    data-i18n-aria-label="language_menu"
+                    class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer appearance-none bg-transparent border-0 p-0"
+                >
+                    <i class="ti ti-world inline-flex items-center justify-center text-xl leading-none" aria-hidden="true"></i>
+                </button>
+                <div class="dropdown-content absolute right-0 top-full pt-2 z-[1]">
+                    <ul id="language-dropdown-menu" class="menu p-2 shadow bg-base-200 rounded-box w-44 !gap-0 text-base-content overflow-hidden">
+                        <li class="m-0 p-0"><button type="button" data-lang="en" lang="en" class="!my-0">English</button></li>
+                        <li class="m-0 p-0"><button type="button" data-lang="zh-tw" lang="zh-Hant" class="!my-0">繁體中文</button></li>
+                        <li class="m-0 p-0"><button type="button" data-lang="zh-cn" lang="zh-Hans" class="!my-0">简体中文</button></li>
+                        <li class="m-0 p-0"><button type="button" data-lang="ja" lang="ja" class="!my-0">日本語</button></li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <div id="hero">
+        <div class="hero-gradient-overlay"></div>
+        <div class="hero-bottom-fade"></div>
+        <img src="/idv_assets/images/hero_image.webp" alt="Florian Brand from Identity V relaxing against a fallen log in a moonlit grassy field. He wears a yellow jacket, blue overalls, a red neckerchief, and a straw hat, smiling warmly as he points up at a glowing firefly." loading="eager" fetchpriority="high" draggable="false">
+        <div class="hero-content">
+            <p data-i18n="hero_greeting" class="hero-greeting hero-text-reveal hero-text-delay-1">Hello!</p>
+            <h1 data-i18n-slots="hero_intro" class="hero-text-reveal hero-text-delay-2">I'm <span data-i18n-slot="name" class="text-blue-500">uJayden</span></h1>
+            <p data-i18n="hero_tagline" class="hero-text-reveal hero-text-delay-3">An IdentityV player who enjoys playing as Fire Investigator.</p>
+        </div>
+    </div>
+    <section id="profile-card" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start overflow-hidden">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="profile_card_title" class="section-heading">Profile Card</h2>
+        </div>
+        <div class="md:w-2/3 flex flex-col gap-8 w-full min-w-0">
+            <div class="rounded-xl border border-surface-border bg-surface-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-surface-border-hover p-5 min-h-0 flex flex-col lg:flex-row gap-8 items-center">
+                <div class="space-y-4 flex-1 min-w-0 w-full">
+                    <div class="rounded-lg border border-surface-border bg-surface-subtle p-4 shadow-xs transition-[border-color] duration-200 hover:border-surface-border-hover min-h-0">
+                        <p data-i18n="asia_server_label" class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">Asia Server</p>
+                        <h3 id="asia-server-ign" class="text-lg font-semibold tracking-tight text-base-content">火災調查員฀</h3>
+                        <div class="mt-4 flex items-center gap-2 text-sm leading-7 text-base-content/70">
+                            <span data-i18n="id_label">ID:</span>
+                            <span id="asia-server-id" class="font-mono tabular-nums text-base-content/70">16938170</span>
+                            <div class="tooltip tooltip-top" data-tip="Copy ID for Asia server" data-i18n-tip="copy_id_asia">
+                                <button type="button" id="asia-server-copy" data-copy-id="16938170" data-i18n-aria-label="copy_id_asia" class="copy-id-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-content/10 hover:text-base-content" aria-label="Copy ID for Asia server">
+                                    <i class="ti ti-copy text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-lg border border-surface-border bg-surface-subtle p-4 shadow-xs transition-[border-color] duration-200 hover:border-surface-border-hover min-h-0">
+                        <p data-i18n="china_server_label" class="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">China Server</p>
+                        <h3 id="china-server-ign" class="text-lg font-semibold tracking-tight text-base-content">火调牌薯饼</h3>
+                        <div class="mt-4 flex items-center gap-2 text-sm leading-7 text-base-content/70">
+                            <span data-i18n="id_label">ID:</span>
+                            <span id="china-server-id" class="font-mono tabular-nums text-base-content/70">301080114</span>
+                            <div class="tooltip tooltip-top" data-tip="Copy ID for China server" data-i18n-tip="copy_id_china">
+                                <button type="button" id="china-server-copy" data-copy-id="301080114" data-i18n-aria-label="copy_id_china" class="copy-id-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-content/10 hover:text-base-content" aria-label="Copy ID for China server">
+                                    <i class="ti ti-copy text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="shrink-0 w-40 md:w-48 lg:w-56 flex items-center justify-center">
+                    <img src="/idv_assets/images/florian_spraying.webp" alt="Florian Spraying" class="w-full h-auto object-contain drop-shadow-md" loading="lazy">
+                </div>
+            </div>
+                <div class="rounded-xl border border-surface-border bg-surface-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-surface-border-hover p-5 w-full min-h-0">
+                    <a href="/idv_assets/images/profile.webp" class="glightbox block overflow-hidden">
+                        <img src="/idv_assets/images/profile.webp" alt="In-game Profile" class="w-full h-auto object-cover hover:scale-105 transition-transform duration-300" loading="lazy">
+                    </a>
+                </div>
+        </div>
+    </section>
+    <section id="gameplay-stats" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="gameplay_stats_title" class="section-heading">Gameplay Stats</h2>
+            <p data-i18n="gameplay_stats_updated" class="mt-3 md:mt-2 text-sm font-medium uppercase tracking-[0.14em] text-base-content/65">Updated: May 20, 2026</p>
+        </div>
+        <div class="md:w-2/3 flex flex-col gap-8 w-full min-w-0">
+            <div class="rounded-xl border border-surface-border bg-surface-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-surface-border-hover p-4 sm:p-6 min-h-0 w-full flex flex-col gap-10">
+                <!-- Current Season (hidden until re-enabled) -->
+                <div class="hidden">
+                    <h3 data-i18n="current_season_title" class="text-xl font-semibold tracking-tight text-base-content mb-4 sm:mb-6">Current Season</h3>
+                    <div class="rounded-lg bg-surface-subtle border border-surface-border-subtle p-4 sm:p-5 w-full flex flex-col lg:flex-row gap-4 lg:gap-6 xl:gap-8">
+                        <div class="flex-1 min-w-0 flex items-center gap-3 sm:gap-4">
+                            <img src="/idv_assets/images/s-5-trophy.png" alt="Survivor Tier" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-contain drop-shadow-md" loading="lazy">
+                            <div class="min-w-0">
+                                <p data-i18n="survivor_label" class="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">Survivor</p>
+                                <h4 class="text-base sm:text-lg font-semibold tracking-tight text-base-content">Tier V - I</h4>
+                            </div>
+                        </div>
+                        <div class="h-px w-full lg:h-auto lg:w-px bg-surface-border lg:self-stretch"></div>
+                        <div class="flex-1 min-w-0 flex items-center gap-3 sm:gap-4">
+                            <img src="/idv_assets/images/h-4-trophy.png" alt="Hunter Tier" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-contain drop-shadow-md" loading="lazy">
+                            <div class="min-w-0">
+                                <p data-i18n="hunter_label" class="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">Hunter</p>
+                                <h4 class="text-base sm:text-lg font-semibold tracking-tight text-base-content">Tier IV - I</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 data-i18n="historical_peak_title" class="text-xl font-semibold tracking-tight text-base-content mb-4 sm:mb-6">Historical Peak</h3>
+                    <div class="rounded-lg bg-surface-subtle border border-surface-border-subtle p-4 sm:p-5 w-full flex flex-col lg:flex-row gap-4 lg:gap-6 xl:gap-8">
+                        <div class="flex-1 min-w-0 flex items-center gap-3 sm:gap-4">
+                            <img src="/idv_assets/images/s-7-basic_trophy.webp" alt="Historical Survivor Tier" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-contain drop-shadow-md" loading="lazy">
+                            <div class="min-w-0">
+                            <p data-i18n="survivor_label" class="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">Survivor</p>
+                            <h4 data-i18n="historical_peak_survivor_tier" class="text-base sm:text-lg font-semibold tracking-tight text-base-content">Tier VII - 2 Star(s)</h4>
+                            </div>
+                        </div>
+                        <div class="h-px w-full lg:h-auto lg:w-px bg-surface-border lg:self-stretch"></div>
+                        <div class="flex-1 min-w-0 flex items-center gap-3 sm:gap-4">
+                            <img src="/idv_assets/images/h-6-trophy.webp" alt="Historical Hunter Tier" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-contain drop-shadow-md" loading="lazy">
+                            <div class="min-w-0">
+                            <p data-i18n="hunter_label" class="mb-1 text-xs font-medium uppercase tracking-[0.14em] text-base-content/65">Hunter</p>
+                            <h4 data-i18n="historical_peak_hunter_tier" class="text-base sm:text-lg font-semibold tracking-tight text-base-content">Tier VI - V</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rounded-xl border border-surface-border bg-surface-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-surface-border-hover p-4 sm:p-5 min-h-0 w-full">
+                <h3 data-i18n="character_knowledge_title" class="text-xl font-semibold tracking-tight text-base-content mb-4">Character Knowledge</h3>
+                <div class="flex flex-col gap-3">
+                    <div class="rounded-lg bg-surface-subtle border border-surface-border-subtle py-3 px-4 sm:px-5 w-full flex flex-col lg:flex-row gap-4 items-center justify-between">
+                        <div class="flex-1 w-full text-center lg:text-left">
+                            <h4 data-i18n="fire_investigator_label" class="text-lg font-semibold tracking-tight text-base-content">Fire Investigator</h4>
+                        </div>
+                        <div class="flex flex-row gap-4 lg:gap-6 items-center shrink-0">
+                            <div class="flex flex-col items-center lg:items-start gap-1">
+                                <p data-i18n="current_label" class="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/65">Current</p>
+                                <div class="flex flex-row items-center gap-2">
+                                    <span class="inline-flex min-h-8 items-center justify-center lg:justify-start text-sm font-semibold text-base-content/55">N/A</span>
+                                </div>
+                            </div>
+                            <div class="w-px h-8 bg-surface-border self-stretch my-auto"></div>
+                            <div class="flex flex-col items-center lg:items-start gap-1">
+                                <p data-i18n="highest_label" class="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/65">Highest</p>
+                                <div class="flex flex-row items-center gap-2">
+                                    <img src="/idv_assets/images/Badge_Survivor_A.webp" alt="Highest Badge" class="h-8 w-auto shrink-0 object-contain drop-shadow-md" loading="lazy">
+                                    <span class="text-sm font-semibold text-base-content/80 whitespace-nowrap">7,143 pts</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="about" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="about_title" class="section-heading">About Me</h2>
+        </div>
+        <div class="md:w-2/3 text-lg leading-relaxed text-base-content/80 space-y-4 text-pretty">
+            <p data-i18n="about_intro_1">Hi! I'm uJayden, I've been playing Identity V for several years from 2018 to now. I am not a professional player that in a top tier of ranking, but I enjoy the game and playing my favourite character, Florian Brand.</p>
+            <p data-i18n="about_intro_2">Although I can play both survivor and hunter, I prefer survivor more. I like to play these mode: Ranked, Quick Match, and Duo Hunter. I don't play much of the other modes.</p>
+            <p data-i18n="about_intro_3">Please feel free to invite me to team up or add me as a friend in the game! I will be glad to play with you and have fun together. However, I am not a professional player and may not be the best at the game. I may make mistakes sometimes, but I will try my best to play well and have fun with you!</p>
+        </div>
+    </section>
+    <section id="favourite-character" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="favourite_character_title" class="section-heading">Favourite Character</h2>
+        </div>
+        <div class="md:w-2/3 flex flex-col lg:flex-row gap-8 items-center lg:items-stretch text-lg leading-relaxed text-base-content/80">
+            <div class="flex-1 h-full text-pretty">
+                <div class="flex items-center gap-4 mb-2">
+                    <img src="/idv_assets/images/florian_brand.webp" alt="Florian Brand GIF" class="h-[3.5rem] w-auto border-2 border-avatar-border object-contain" loading="lazy">
+                    <div>
+                        <h3 data-i18n="character_name" class="text-2xl font-bold text-base-content leading-tight">Florian Brand</h3>
+                        <p data-i18n="character_role" class="text-accent-blue font-bold leading-tight">The Fire Investigator</p>
+                    </div>
+                </div>
+                <p data-i18n="favourite_character_p1">This is my favorite character in Identity V. </p>
+                <p data-i18n="favourite_character_p2">I like Florian not only because he is cute and cool, but also because of his tragic backstory, which makes me sympathize with him.</p>
+                <p data-i18n="favourite_character_p3" class="mt-4">If you read Character Day letter carefully, you will find that he is actually a kind-hearted and caring character by nature. His darker and more unstable side only appeared because things happened at the orphanage. Although tragic backstories are a common storytelling technique, Florian’s profession, his former warm home, and his personality, behavior, and aspirations make him truly special to me. I also like his two-faced complexity and moral ambiguity, with the contrast on his kindness and hidden darkness.</p>
+                <p data-i18n="favourite_character_p4" class="mt-4">To Conclude: At first, I only thought Florian looked cool because of the fire investigator design. But after reading his story and personality, Florian slowly became my one true favorite character in Identity V.</p>
+                <p data-i18n="favourite_character_p5" class="mt-4">Anyway, who can refuse to like a kind, handsome firefighter with a charming smile?</p>
+            </div>
+            <!--
+            <div class="shrink-0 w-48 md:w-56 lg:w-64 flex flex-col justify-between gap-6 py-2">
+                <img src="/idv_assets/images/florian_spraying.webp" alt="Florian Brand" class="w-full h-auto object-contain drop-shadow-lg rounded-xl" loading="lazy">
+                <img src="/idv_assets/images/florian_investigating.webp" alt="Florian Investigating" class="w-full h-auto object-contain drop-shadow-lg rounded-xl" loading="lazy">
+            </div>
+            -->
+        </div>
+    </section>
+
+    <section id="fun-facts" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="fun_facts_title" class="section-heading">Fun Facts</h2>
+        </div>
+        <div class="md:w-2/3 w-full flex flex-col gap-4 text-lg leading-relaxed text-base-content/80 text-pretty">
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q1-title" />
+                <div id="fun-fact-q1-title" data-i18n="fun_fact_q1" class="collapse-title text-xl font-bold text-base-content">
+                    What is your most used Costume for the Fire Investigator?
+                </div>
+                <div class="collapse-content flex flex-col gap-4">
+                    <p data-i18n="fun_fact_a1_title" class="font-bold text-accent-blue">The original Costume</p>
+                    <p data-i18n="fun_fact_a1_body">I bought all skins except the S-Tier (TBH: I regret that) for Florian. However, my most favourite skin is the original skin - the blue firefighter uniform. I guess it is because it looks more "professional" and "heroic"?</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q2-title" />
+                <div id="fun-fact-q2-title" data-i18n="fun_fact_q2" class="collapse-title text-xl font-bold text-base-content">
+                    Why the name "uJayden"?
+                </div>
+                <div class="collapse-content">
+                    <ul class="list-disc pl-5">
+                        <li data-i18n="fun_fact_a2_1">uJayden's "u" stands for uncle.</li>
+                        <li data-i18n="fun_fact_a2_2">Previous name is uncle-jayden, but it's too long to type so I shortened it to uJayden.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q3-title" />
+                <div id="fun-fact-q3-title" data-i18n="fun_fact_q3" class="collapse-title text-xl font-bold text-base-content">
+                    My Nationality & Location
+                </div>
+                <div class="collapse-content flex flex-col gap-4"> 
+                    <p data-i18n="fun_fact_a3">I am from Hong Kong! I can speak Cantonese, English, and Mandarin, so feel free to communicate with me in any of these languages!</p>
+                    <div id="location-map" class="relative"></div>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q4-title" />
+                <div id="fun-fact-q4-title" data-i18n="fun_fact_q4" class="collapse-title text-xl font-bold text-base-content">
+                    Personal Life
+                </div>
+                <div class="collapse-content space-y-4">
+                    <p data-i18n="fun_fact_a4_1">I am a university student. When I not doing my assignments or studying, I like watch YouTube, chat with friends, and play games (including IdentityV of course!). I am also interested in technology and programming, so I like to build some small projects in my free time.</p>
+                    <p data-i18n="fun_fact_a4_2">I play these games other than IdentityV: Honkai: Star Rail, Minecraft, Cities: Skylines, Oxygen Not Included, Danganronpa series, etc.</p>
+                    <p data-i18n="fun_fact_a4_3">However, I seldom watch anime.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q5-title" />
+                <div id="fun-fact-q5-title" data-i18n="fun_fact_q5" class="collapse-title text-xl font-bold text-base-content">
+                    More about my path outside of games
+                </div>
+                <div class="collapse-content space-y-4">
+                    <p data-i18n="fun_fact_a5_1">I am a student who is currently studying at Land Surveying and Geo-Informatics Department in The Hong Kong Polytechnic University.</p>
+                    <p data-i18n="fun_fact_a5_2" class="italic">When will IdentityV add a Geographer? Wait, that's Lawyer, as he has a Map......?</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q6-title" />
+                <div id="fun-fact-q6-title" data-i18n="fun_fact_q6" class="collapse-title text-xl font-bold text-base-content">
+                    Why I play IdentityV?
+                </div>
+                <div class="collapse-content">
+                    <p data-i18n="fun_fact_a6_1">My friend refer me on secondary school Form 1. We used to play together, but this is a long time ago and we don't play together anymore.</p>
+                    <p data-i18n="fun_fact_a6_2">For now, I just play because of Florian Brand, the Fire Investigator.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q7-title" />
+                <div id="fun-fact-q7-title" data-i18n="fun_fact_q7" class="collapse-title text-xl font-bold text-base-content">
+                    What other characters do you like?
+                </div>
+                <div class="collapse-content">
+                    <ul class="list-disc pl-5">
+                        <li data-i18n="fun_fact_a7_1">Andrew Kreiss, the Grave Keeper</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q8-title" />
+                <div id="fun-fact-q8-title" data-i18n="fun_fact_q8" class="collapse-title text-xl font-bold text-base-content">
+                    Things I Am Bad At
+                </div>
+                <div class="collapse-content">
+                    <p data-i18n="fun_fact_a8">Kiting hunter, especially "Breaking Wheel".</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" checked aria-labelledby="fun-fact-q9-title" />
+                <div id="fun-fact-q9-title" data-i18n="fun_fact_q9" class="collapse-title text-xl font-bold text-base-content">
+                    Why I Made This Profile site?
+                </div>
+                <div class="collapse-content">
+                    <p data-i18n="fun_fact_a9">Cuz everyone is making one on lit.link. So I want to build a more personalized one on my own domain with more freedom and customization.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="faq_title" class="section-heading">FAQ</h2>
+        </div>
+        <div class="md:w-2/3 text-lg leading-relaxed text-base-content/80 space-y-10 text-pretty">
+            <div>
+                <h3 data-i18n="faq_gender_q" class="text-xl font-bold text-base-content">What is your gender? [Important]</h3>
+                <p data-i18n-slots="faq_gender_a">I am <span data-i18n-slot="gender" class="text-accent-blue font-bold">male</span>.</p>
+            </div>
+            <div>
+                <h3 data-i18n="faq_add_friend_q" class="text-xl font-bold text-base-content">Can I add you as a friend in the game?</h3>
+                <p data-i18n="faq_add_friend_a">Yes, sure! But please remember to clarify who you are or state the reason for the friend request. Sorry, but I may not accept friend requests from strangers without any introduction.</p>
+            </div>
+            <div>
+                <h3 data-i18n="faq_cp_q" class="text-xl font-bold text-base-content">What Couple (CP) / Combination (CB) do you like / dislike in the game?</h3>
+                <p data-i18n-slots="faq_cp_a1"><span data-i18n-slot="none" class="text-accent-red font-bold">None.</span> I do not have any particular likes or dislikes regarding any CP or CB in the game.</p>
+                <p data-i18n="faq_cp_a2">It is completely okay if you like that. I am fine with any CP or CB in the game, including those involving Florian. I just don't have any preferences or dislikes on that. This is just my personal preference, and I respect everyone's choices.</p>
+                <p data-i18n-slots="faq_cp_a3" class="text-xs text-base-content/65">This involved but not limited to: <span data-i18n-slot="cp1" class="font-bold">Florian x Matthias</span>, <span data-i18n-slot="cp2" class="font-bold">Florian x Richard</span>, Wax Artist x Forward, etc.</p>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" aria-labelledby="faq-social-q-title" />
+                <div id="faq-social-q-title" data-i18n="faq_social_q" class="collapse-title text-xl font-bold text-base-content">
+                    Can I add you as a friend on Discord / social media? How long do you need to reply to my messages?
+                </div>
+                <div class="collapse-content flex flex-col gap-4">
+                    <p data-i18n="faq_social_a1">Maybe in the future, but currently I prefer to keep my social media accounts private and only share them with close friends. Sorry for any inconvenience.</p>
+                    <p data-i18n-slots="faq_social_a2">Maybe @ujayden_ on Threads! Go to @ujayden_ on <a data-i18n-slot="threads" href="https://threads.net/@ujayden_" target="_blank" rel="noopener noreferrer" class="faq-link text-accent-blue">Threads</a>.</p>
+                    <p data-i18n-slots="faq_social_a3">I seldom check or I will ignore DMs on social media, so if you want to contact me, please send me an email to <a data-i18n-slot="email" href="mailto:admin@ujayden.com" class="faq-link text-accent-blue">admin@ujayden.com</a>.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" aria-labelledby="faq-opinion-q-title" />
+                <div id="faq-opinion-q-title" data-i18n="faq_opinion_q" class="collapse-title text-xl font-bold text-base-content">
+                    Looks like I have different opinions from you on the game / gender issues / AI Content Generation / Politics. Can I follow you / add you as a friend?
+                </div>
+                <div class="collapse-content flex flex-col gap-4">
+                    <p data-i18n="faq_opinion_a">Of course! People can have different opinions, and I respect that. I am not a kid who declines people with different opinions.</p>
+                </div>
+            </div>
+            <div class="collapse collapse-plus bg-surface-collapse border border-surface-border rounded-xl shadow-sm">
+                <input type="checkbox" aria-labelledby="faq-dealbreaker-q-title" />
+                <div id="faq-dealbreaker-q-title" data-i18n="faq_dealbreaker_q" class="collapse-title text-xl font-bold text-base-content">
+                    What is your dealbreaker / turn-off?
+                </div>
+                <div class="collapse-content flex flex-col gap-4">
+                    <p data-i18n="faq_dealbreaker_a1">Maybe not. I seldom block or restrict people on social media.</p>
+                    <p data-i18n="faq_dealbreaker_a2">However, please do not make joke / inappropriate content about Florian Brand. Do not send DM about that.</p>
+                    <p data-i18n="faq_dealbreaker_a3">And let's make conversation in a respectful way. Try not to have toxic or aggressive conversations. Respect is the key to communication.</p>
+                    <p data-i18n="faq_dealbreaker_a4" class="text-xs text-base-content/65">If you got blocked / restricted / unfollowed by me on social media, it usually because you post inappropriate content about Florian Brand, or making toxic content on gender issues.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="message-box" class="section flex flex-col md:flex-row gap-6 md:gap-16 items-start">
+        <div class="md:w-1/3 shrink-0">
+            <h2 data-i18n="message_box_title" class="section-heading">Leave a Message</h2>
+        </div>
+        <div class="md:w-2/3 w-full">
+            <div class="rounded-xl border border-surface-border bg-surface-card p-6 shadow-sm relative overflow-hidden">
+                <!-- Maintenance Overlay -->
+                <div class="absolute inset-0 z-10 bg-surface-overlay backdrop-blur-sm flex items-center justify-center p-6 text-center">
+                    <div class="space-y-4">
+                        <i class="ti ti-tool text-4xl text-accent-blue"></i>
+                        <h3 data-i18n="feature_under_development_title" class="text-xl font-bold text-base-content">Feature isn't available</h3>
+                        <p data-i18n="feature_under_development_text" class="text-base-content/70 max-w-xs mx-auto text-sm">This feature is not available yet. I am working to bring it as soon as possible.</p>
+                    </div>
+                </div>
+                
+                <form id="contact-form" class="space-y-6 opacity-20 pointer-events-none" inert>
+                    <div class="w-full">
+                        <label for="contact-name" class="label">
+                            <span data-i18n="name_label" class="text-base-content/80">Name</span>
+                        </label>
+                        <input type="text" id="contact-name" data-i18n-placeholder="name_placeholder" placeholder="Your Nickname" class="input w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue" required />
+                    </div>
+                    <div class="w-full">
+                        <label for="contact-message" class="label">
+                            <span data-i18n="message_content_label" class="text-base-content/80">Message Content</span>
+                        </label>
+                        <textarea id="contact-message" data-i18n-placeholder="message_placeholder" class="textarea h-32 w-full bg-surface-input border-surface-border text-base-content focus:border-accent-blue resize-none" placeholder="Type your message here..." required></textarea>
+                    </div>
+                    <div>
+                        <label class="label cursor-pointer justify-start gap-4">
+                            <input type="checkbox" id="contact-privacy-consent" class="checkbox border-surface-border-strong checked:bg-accent-blue checked:text-accent-blue-content checked:border-accent-blue" required />
+                            <span data-i18n-slots="agree_terms_text" class="text-base-content/70 whitespace-normal text-left">I agree to the <a data-i18n-slot="privacy" href="https://www.ujayden.com/privacy-policy" target="_blank" rel="noopener noreferrer" class="faq-link text-accent-blue">Privacy Policy</a> and <a data-i18n-slot="terms" href="https://www.ujayden.com/terms-of-service" target="_blank" rel="noopener noreferrer" class="faq-link text-accent-blue">Terms of Service</a></span>
+                        </label>
+                    </div>
+                    <div class="mt-6">
+                        <button type="submit" data-i18n="submit_button" class="btn bg-accent-blue hover:bg-accent-blue-hover border-none text-accent-blue-content disabled:bg-base-content/15 disabled:text-base-content/45 disabled:cursor-not-allowed w-full md:w-max px-10">Submit Message</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+    <footer class="bg-base-200 text-base-content border-t border-footer-border">
+        <div class="footer-inner footer flex flex-col md:flex-row justify-between items-start md:items-end pt-10 pb-0 px-4 sm:px-6 md:px-10 lg:px-48">
+            <aside class="pb-0 md:pb-10 w-full md:w-auto">
+                <h3 data-i18n="footer_name" class="text-xl font-bold">uJayden</h3>
+                <p data-i18n="footer_tagline" class="text-sm">An IdentityV player who enjoys playing as Fire Investigator.</p>
+                <p data-i18n="footer_note" class="text-sm">Note: This profile site is not affiliated with NetEase or IdentityV.</p>
+                <div class="flex flex-wrap gap-4 mt-4 text-xl">
+                    <a href="https://www.ujayden.com" target="_blank" rel="noopener noreferrer" title="Blog" aria-label="Blog" data-i18n-aria-label="footer_link_blog"><i class="ti ti-news"></i></a>
+                    <a href="mailto:admin@ujayden.com" title="Email" aria-label="Email" data-i18n-aria-label="footer_link_email"><i class="ti ti-mail"></i></a>
+                    <a href="https://github.com/ujayden" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" data-i18n-aria-label="footer_link_github"><i class="ti ti-brand-github"></i></a>
+                    <a href="https://x.com/ujayden_" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" data-i18n-aria-label="footer_link_x"><i class="ti ti-brand-x"></i></a>
+                    <a href="https://threads.net/@ujayden_" target="_blank" rel="noopener noreferrer" title="Threads" aria-label="Threads" data-i18n-aria-label="footer_link_threads"><i class="ti ti-brand-threads"></i></a>
+                    <a href="https://www.ujayden.com/privacy-policy/" target="_blank" rel="noopener noreferrer" title="Privacy Policy" aria-label="Privacy Policy" data-i18n-aria-label="footer_link_privacy"><i class="ti ti-shield-lock"></i></a>
+                </div>
+                    <p data-i18n="footer_disclaimer" class="text-xs text-base-content/65">Information may not be up-to-date. Privacy Policy applies.</p>
+                    <p data-i18n="footer_copyright_note" class="text-xs text-base-content/65">Image copyright belongs to their respective owners (i.e. NetEase).</p>
+            </aside>
+            <img src="/idv_assets/images/florian_investigating.webp" alt="Florian Investigating" class="w-48 sm:w-56 md:w-64 max-w-full h-auto object-contain drop-shadow-md mx-auto md:ml-auto md:mr-0" loading="lazy">
+        </div>
+    </footer>
+<!-- First Copy Request Alert -->
+<div class="toast toast-top toast-center z-40 mt-16 pointer-events-none" style="display: none;" id="toast-container">
+    <div id="copy-id-alert" class="alert bg-surface-toast border border-toast-border text-base-content/80 shadow-xl transition-all duration-500 ease-out -translate-y-10 opacity-0">
+        <i class="ti ti-info-circle text-accent-blue text-2xl"></i>
+        <div class="text-left font-sans">
+            <h3 data-i18n="copy_alert_title" class="font-bold text-base-content">Copied to clipboard! But......</h3>
+            <div data-i18n="copy_alert_text" class="text-xs text-base-content/75">Please remember to clarify who you are or state the reason for the friend request.</div>
+        </div>
+    </div>
+</div>
+    </div> <!-- drawer-content -->
+    <div class="drawer-side z-[1000] !fixed">
+        <label for="drawer-toggle" aria-label="close sidebar" class="drawer-overlay"></label>
+        <ul id="drawer-nav" tabindex="-1" class="menu bg-base-200 text-base-content min-h-full w-80 p-4 gap-2 text-lg focus:outline-none">
+            <!-- Navigation Links -->
+            <li><a href="#profile-card" data-i18n="nav_profile_card"><i class="ti ti-id text-xl mr-2" aria-hidden="true"></i> Profile Card</a></li>
+            <li><a href="#gameplay-stats" data-i18n="nav_gameplay_stats"><i class="ti ti-chart-bar text-xl mr-2" aria-hidden="true"></i> Stats</a></li>
+            <li><a href="#about" data-i18n="nav_about"><i class="ti ti-user-circle text-xl mr-2" aria-hidden="true"></i> About</a></li>
+            <li><a href="#favourite-character" data-i18n="nav_favourite_character"><i class="ti ti-star text-xl mr-2" aria-hidden="true"></i> Favourite Character</a></li>
+            <li><a href="#fun-facts" data-i18n="nav_fun_facts"><i class="ti ti-message text-xl mr-2" aria-hidden="true"></i> Fun Facts</a></li>
+            <li><a href="#faq" data-i18n="nav_faq"><i class="ti ti-zoom text-xl mr-2" aria-hidden="true"></i> FAQ</a></li>
+            <li><a href="#message-box" data-i18n="nav_message_box"><i class="ti ti-sign-right text-xl mr-2" aria-hidden="true"></i> Leave a Message</a></li>
+            <!-- Site Links -->
+            <li></li>
+            <li><a href="/" data-i18n="nav_hub"><i class="ti ti-home text-xl mr-2" aria-hidden="true"></i> Hub</a></li>
+            <li><a href="https://ujayden.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_my_site"><i class="ti ti-app-window text-xl mr-2" aria-hidden="true"></i> My Site</a></li>
+            <li></li>
+            <!-- Utility Links -->
+            <li><button type="button" id="back-to-top-btn" data-i18n="nav_back_to_top"><i class="ti ti-arrow-up text-xl mr-2" aria-hidden="true"></i> Back to Top</button></li>
+            <li class="min-[375px]:hidden"><button type="button" id="drawer-close-btn" data-i18n="drawer_close_menu" class="cursor-pointer flex items-center"><i class="ti ti-x text-xl mr-2" aria-hidden="true"></i> Close Menu</button></li>
+            <li></li>
+            <!-- Control -->
+            <li><button type="button" id="settings-modal-trigger" data-i18n="drawer_settings"><i class="ti ti-chisel text-xl mr-2" aria-hidden="true"></i> Settings</button></li>
+        </ul>
+    </div>
+</div> <!-- drawer -->
+
+<!-- Settings Modal -->
+<dialog id="settings-modal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box relative">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close"><i class="ti ti-x text-lg"></i></button>
+        </form>
+        <h3 class="font-bold text-lg mb-4" data-i18n="settings_title">Settings</h3>
+        
+        <!-- General Setting Section -->
+        <div class="space-y-4 mb-6">
+            <h4 class="font-semibold border-b border-base-300 pb-1" data-i18n="settings_general_title">General</h4>
+            
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-medium" data-i18n="settings_theme_label">Theme</span>
+                <select id="settings-theme-select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
+                    <option value="auto" data-i18n="theme_auto">Auto</option>
+                    <option value="light" data-i18n="theme_light">Light</option>
+                    <option value="dark" data-i18n="theme_dark">Dark</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-medium" data-i18n="settings_language_label">Language</span>
+                <select id="settings-language-select" class="select select-sm w-36 min-[375px]:w-48 shrink-0 text-sm">
+                    <option value="auto" data-i18n="lang_auto">Auto</option>
+                    <option value="en">English</option>
+                    <option value="zh-Hant">繁體中文</option>
+                    <option value="zh-Hans">简体中文</option>
+                    <option value="ja">日本語</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Developer Tools (Collapsed) -->
+        <details class="collapse collapse-arrow bg-base-200 border border-base-300 mb-6">
+            <summary class="collapse-title min-h-0 py-2.5 font-semibold" data-i18n="settings_developer_tools_title">Developer Tools</summary>
+            <div class="collapse-content space-y-3 pt-2 border-t border-base-300 text-sm">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span data-i18n="settings_connectivity_check">Connectivity Check</span>
+                        <button type="button" id="settings-connectivity-btn" class="btn btn-xs bg-surface-input text-base-content/80 border border-surface-border-strong hover:bg-base-content/10 hover:text-base-content shadow-none px-3 font-medium" data-i18n="settings_test_btn">Test</button>
+                    </div>
+                    <div id="settings-connectivity-result" class="text-xs hidden text-right w-full"></div>
+                </div>
+                <div class="border-t border-base-300 pt-3">
+                    <button type="button" id="settings-clear-btn" class="btn btn-sm btn-outline btn-error w-full" data-i18n="settings_clear_btn">Clear Saved Settings</button>
+                </div>
+            </div>
+        </details>
+
+        <!-- About Site Section -->
+        <div class="space-y-2 mb-2 text-sm text-base-content/80">
+            <h4 class="font-semibold text-base-content border-b border-base-300 pb-1" data-i18n="settings_about_title">About Site</h4>
+            <p data-i18n="footer_version">Last updated: December 21, 2026. Site version: 5.0</p>
+            <p><span data-i18n="settings_about_libraries">This site was built with these libraries:</span> Tailwind CSS, DaisyUI, Glightbox, Leaflet.</p>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-YCECGQET86"></script>
+</body>
+</html>
