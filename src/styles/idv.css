@@ -1,5 +1,4 @@
 @import "tailwindcss" source("../");
-@source "../../public/idv_assets/idv_script.js";
 @plugin "daisyui";
 
 @plugin "daisyui/theme" {
@@ -164,6 +163,10 @@ nav.nav-scrolled {
 
 [data-theme="dark"] nav.nav-scrolled {
     background-color: color-mix(in oklab, var(--color-base-100) 85%, transparent);
+}
+
+nav:not(.nav-scrolled) > ul > li > button svg {
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
 }
 
 nav a:not(.menu a),

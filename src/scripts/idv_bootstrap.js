@@ -1,8 +1,11 @@
+// @ts-check
 'use strict';
 const defaultTheme = 'dark'; // Accepts 'auto', 'light', or 'dark'
+window.__IDV_DEFAULT_THEME__ = defaultTheme;
 const THEME_STORAGE_KEY_BOOTSTRAP = 'identityv-theme';
 
 (() => {
+    /** @param {string | null | undefined} value */
     const normalizeThemePreference = (value) => (value === 'light' || value === 'dark' ? value : 'auto');
     const getSystemThemePreference = () => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 

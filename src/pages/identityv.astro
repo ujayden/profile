@@ -1,5 +1,32 @@
 ---
 import '../styles/idv.css';
+import idvBootstrapScript from '../scripts/idv_bootstrap.js?raw';
+import IconMenu2 from '~icons/tabler/menu-2';
+import IconDeviceDesktop from '~icons/tabler/device-desktop';
+import IconSun from '~icons/tabler/sun';
+import IconMoon from '~icons/tabler/moon';
+import IconWorld from '~icons/tabler/world';
+import IconCopy from '~icons/tabler/copy';
+import IconTool from '~icons/tabler/tool';
+import IconNews from '~icons/tabler/news';
+import IconMail from '~icons/tabler/mail';
+import IconBrandGithub from '~icons/tabler/brand-github';
+import IconBrandX from '~icons/tabler/brand-x';
+import IconBrandThreads from '~icons/tabler/brand-threads';
+import IconShieldLock from '~icons/tabler/shield-lock';
+import IconInfoCircle from '~icons/tabler/info-circle';
+import IconId from '~icons/tabler/id';
+import IconChartBar from '~icons/tabler/chart-bar';
+import IconUserCircle from '~icons/tabler/user-circle';
+import IconStar from '~icons/tabler/star';
+import IconMessage from '~icons/tabler/message';
+import IconZoom from '~icons/tabler/zoom';
+import IconSignRight from '~icons/tabler/sign-right';
+import IconHome from '~icons/tabler/home';
+import IconAppWindow from '~icons/tabler/app-window';
+import IconArrowUp from '~icons/tabler/arrow-up';
+import IconX from '~icons/tabler/x';
+import IconChisel from '~icons/tabler/chisel';
 ---
 <!DOCTYPE html>
 <html>
@@ -18,14 +45,7 @@ import '../styles/idv.css';
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400..700&family=Noto+Sans+SC:wght@400..700&family=Plus+Jakarta+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
-    <script is:inline src="/idv_assets/idv_bootstrap.js"></script>
-    <link rel="stylesheet" href="/libraries/glightbox/glightbox.min.css">
-    <link rel="preload" href="/libraries/leaflet/leaflet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="/libraries/leaflet/leaflet.css"></noscript>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.56.0/dist/tabler-icons.min.css" />
-    <script is:inline src="/libraries/glightbox/glightbox.min.js" defer></script>
-    <script is:inline src="/libraries/leaflet/leaflet.js" defer></script>
-    <script is:inline src="/idv_assets/idv_script.js" defer></script>
+    <script is:inline set:html={idvBootstrapScript}></script>
 </head>
 <body class="theme-page" tabindex="-1">
 <div class="drawer">
@@ -35,7 +55,7 @@ import '../styles/idv.css';
     <nav>
         <ul class="flex items-center">
             <li class="relative flex items-center">
-                <button type="button" id="drawer-open-btn" aria-label="Open menu" data-i18n-aria-label="menu_open" aria-expanded="false" aria-controls="drawer-nav" class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer appearance-none bg-transparent border-0 p-0"><i class="ti ti-menu-2 inline-flex items-center justify-center text-xl leading-none" aria-hidden="true"></i></button>
+                <button type="button" id="drawer-open-btn" aria-label="Open menu" data-i18n-aria-label="menu_open" aria-expanded="false" aria-controls="drawer-nav" class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer appearance-none bg-transparent border-0 p-0"><IconMenu2 class="text-xl shrink-0" aria-hidden="true" /></button>
             </li>
             <li class="hidden md:flex md:items-center"><a href="#profile-card" data-i18n="nav_profile_card">Profile Card</a></li>
             <li class="hidden md:flex md:items-center"><a href="#gameplay-stats" data-i18n="nav_gameplay_stats">Stats</a></li>
@@ -47,9 +67,9 @@ import '../styles/idv.css';
             <li class="relative flex items-center">
                 <button type="button" id="theme-toggle-trigger" data-theme-state="auto" class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer theme-trigger theme-swap" aria-label="Theme">
                     <span class="theme-swap-icon-stack" aria-hidden="true">
-                        <i data-theme-icon="auto" class="ti ti-device-desktop theme-trigger-icon theme-swap-icon"></i>
-                        <i data-theme-icon="light" class="ti ti-sun theme-trigger-icon theme-swap-icon"></i>
-                        <i data-theme-icon="dark" class="ti ti-moon theme-trigger-icon theme-swap-icon"></i>
+                        <IconDeviceDesktop data-theme-icon="auto" class="theme-trigger-icon theme-swap-icon" aria-hidden="true" />
+                        <IconSun data-theme-icon="light" class="theme-trigger-icon theme-swap-icon" aria-hidden="true" />
+                        <IconMoon data-theme-icon="dark" class="theme-trigger-icon theme-swap-icon" aria-hidden="true" />
                     </span>
                 </button>
             </li>
@@ -64,7 +84,7 @@ import '../styles/idv.css';
                     data-i18n-aria-label="language_menu"
                     class="hover:text-current !flex items-center justify-center w-6 h-6 cursor-pointer appearance-none bg-transparent border-0 p-0"
                 >
-                    <i class="ti ti-world inline-flex items-center justify-center text-xl leading-none" aria-hidden="true"></i>
+                    <IconWorld class="text-xl shrink-0" aria-hidden="true" />
                 </button>
                 <div class="dropdown-content absolute right-0 top-full pt-2 z-[1]">
                     <ul id="language-dropdown-menu" class="menu p-2 shadow bg-base-200 rounded-box w-44 !gap-0 text-base-content overflow-hidden">
@@ -104,7 +124,7 @@ import '../styles/idv.css';
                             <span id="asia-server-id" class="font-mono tabular-nums text-base-content/70">16938170</span>
                             <div class="tooltip tooltip-top" data-tip="Copy ID for Asia server" data-i18n-tip="copy_id_asia">
                                 <button type="button" id="asia-server-copy" data-copy-id="16938170" data-i18n-aria-label="copy_id_asia" class="copy-id-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-content/10 hover:text-base-content" aria-label="Copy ID for Asia server">
-                                    <i class="ti ti-copy text-base"></i>
+                                    <IconCopy class="text-base" aria-hidden="true" />
                                 </button>
                             </div>
                         </div>
@@ -117,7 +137,7 @@ import '../styles/idv.css';
                             <span id="china-server-id" class="font-mono tabular-nums text-base-content/70">301080114</span>
                             <div class="tooltip tooltip-top" data-tip="Copy ID for China server" data-i18n-tip="copy_id_china">
                                 <button type="button" id="china-server-copy" data-copy-id="301080114" data-i18n-aria-label="copy_id_china" class="copy-id-btn inline-flex h-8 w-8 items-center justify-center rounded-md text-base-content/60 transition hover:bg-base-content/10 hover:text-base-content" aria-label="Copy ID for China server">
-                                    <i class="ti ti-copy text-base"></i>
+                                    <IconCopy class="text-base" aria-hidden="true" />
                                 </button>
                             </div>
                         </div>
@@ -141,7 +161,7 @@ import '../styles/idv.css';
         </div>
         <div class="md:w-2/3 flex flex-col gap-8 w-full min-w-0">
             <div class="rounded-xl border border-surface-border bg-surface-card shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-surface-border-hover p-4 sm:p-6 min-h-0 w-full flex flex-col gap-10">
-                <!-- Current Season (hidden until re-enabled) -->
+                {/* Current Season (hidden until re-enabled) */}
                 <div class="hidden">
                     <h3 data-i18n="current_season_title" class="text-xl font-semibold tracking-tight text-base-content mb-4 sm:mb-6">Current Season</h3>
                     <div class="rounded-lg bg-surface-subtle border border-surface-border-subtle p-4 sm:p-5 w-full flex flex-col lg:flex-row gap-4 lg:gap-6 xl:gap-8">
@@ -241,12 +261,12 @@ import '../styles/idv.css';
                 <p data-i18n="favourite_character_p4" class="mt-4">To Conclude: At first, I only thought Florian looked cool because of the fire investigator design. But after reading his story and personality, Florian slowly became my one true favorite character in Identity V.</p>
                 <p data-i18n="favourite_character_p5" class="mt-4">Anyway, who can refuse to like a kind, handsome firefighter with a charming smile?</p>
             </div>
-            <!--
+            {/*
             <div class="shrink-0 w-48 md:w-56 lg:w-64 flex flex-col justify-between gap-6 py-2">
                 <img src="/idv_assets/images/florian_spraying.webp" alt="Florian Brand" class="w-full h-auto object-contain drop-shadow-lg rounded-xl" loading="lazy">
                 <img src="/idv_assets/images/florian_investigating.webp" alt="Florian Investigating" class="w-full h-auto object-contain drop-shadow-lg rounded-xl" loading="lazy">
             </div>
-            -->
+            */}
         </div>
     </section>
 
@@ -409,10 +429,10 @@ import '../styles/idv.css';
         </div>
         <div class="md:w-2/3 w-full">
             <div class="rounded-xl border border-surface-border bg-surface-card p-6 shadow-sm relative overflow-hidden">
-                <!-- Maintenance Overlay -->
+                {/* Maintenance Overlay */}
                 <div class="absolute inset-0 z-10 bg-surface-overlay backdrop-blur-sm flex items-center justify-center p-6 text-center">
                     <div class="space-y-4">
-                        <i class="ti ti-tool text-4xl text-accent-blue"></i>
+                        <IconTool class="text-4xl text-accent-blue mx-auto" aria-hidden="true" />
                         <h3 data-i18n="feature_under_development_title" class="text-xl font-bold text-base-content">Feature isn't available</h3>
                         <p data-i18n="feature_under_development_text" class="text-base-content/70 max-w-xs mx-auto text-sm">This feature is not available yet. I am working to bring it as soon as possible.</p>
                     </div>
@@ -452,12 +472,12 @@ import '../styles/idv.css';
                 <p data-i18n="footer_tagline" class="text-sm">An IdentityV player who enjoys playing as Fire Investigator.</p>
                 <p data-i18n="footer_note" class="text-sm">Note: This profile site is not affiliated with NetEase or IdentityV.</p>
                 <div class="flex flex-wrap gap-4 mt-4 text-xl">
-                    <a href="https://www.ujayden.com" target="_blank" rel="noopener noreferrer" title="Blog" aria-label="Blog" data-i18n-aria-label="footer_link_blog"><i class="ti ti-news"></i></a>
-                    <a href="mailto:admin@ujayden.com" title="Email" aria-label="Email" data-i18n-aria-label="footer_link_email"><i class="ti ti-mail"></i></a>
-                    <a href="https://github.com/ujayden" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" data-i18n-aria-label="footer_link_github"><i class="ti ti-brand-github"></i></a>
-                    <a href="https://x.com/ujayden_" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" data-i18n-aria-label="footer_link_x"><i class="ti ti-brand-x"></i></a>
-                    <a href="https://threads.net/@ujayden_" target="_blank" rel="noopener noreferrer" title="Threads" aria-label="Threads" data-i18n-aria-label="footer_link_threads"><i class="ti ti-brand-threads"></i></a>
-                    <a href="https://www.ujayden.com/privacy-policy/" target="_blank" rel="noopener noreferrer" title="Privacy Policy" aria-label="Privacy Policy" data-i18n-aria-label="footer_link_privacy"><i class="ti ti-shield-lock"></i></a>
+                    <a href="https://www.ujayden.com" target="_blank" rel="noopener noreferrer" title="Blog" aria-label="Blog" data-i18n-aria-label="footer_link_blog"><IconNews aria-hidden="true" /></a>
+                    <a href="mailto:admin@ujayden.com" title="Email" aria-label="Email" data-i18n-aria-label="footer_link_email"><IconMail aria-hidden="true" /></a>
+                    <a href="https://github.com/ujayden" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub" data-i18n-aria-label="footer_link_github"><IconBrandGithub aria-hidden="true" /></a>
+                    <a href="https://x.com/ujayden_" target="_blank" rel="noopener noreferrer" title="X" aria-label="X" data-i18n-aria-label="footer_link_x"><IconBrandX aria-hidden="true" /></a>
+                    <a href="https://threads.net/@ujayden_" target="_blank" rel="noopener noreferrer" title="Threads" aria-label="Threads" data-i18n-aria-label="footer_link_threads"><IconBrandThreads aria-hidden="true" /></a>
+                    <a href="https://www.ujayden.com/privacy-policy/" target="_blank" rel="noopener noreferrer" title="Privacy Policy" aria-label="Privacy Policy" data-i18n-aria-label="footer_link_privacy"><IconShieldLock aria-hidden="true" /></a>
                 </div>
                     <p data-i18n="footer_disclaimer" class="text-xs text-base-content/65">Information may not be up-to-date. Privacy Policy applies.</p>
                     <p data-i18n="footer_copyright_note" class="text-xs text-base-content/65">Image copyright belongs to their respective owners (i.e. NetEase).</p>
@@ -465,52 +485,52 @@ import '../styles/idv.css';
             <img src="/idv_assets/images/florian_investigating.webp" alt="Florian Investigating" class="w-48 sm:w-56 md:w-64 max-w-full h-auto object-contain drop-shadow-md mx-auto md:ml-auto md:mr-0" loading="lazy">
         </div>
     </footer>
-<!-- First Copy Request Alert -->
+{/* First Copy Request Alert */}
 <div class="toast toast-top toast-center z-40 mt-16 pointer-events-none" style="display: none;" id="toast-container">
     <div id="copy-id-alert" class="alert bg-surface-toast border border-toast-border text-base-content/80 shadow-xl transition-all duration-500 ease-out -translate-y-10 opacity-0">
-        <i class="ti ti-info-circle text-accent-blue text-2xl"></i>
+        <IconInfoCircle class="text-accent-blue text-2xl shrink-0" aria-hidden="true" />
         <div class="text-left font-sans">
             <h3 data-i18n="copy_alert_title" class="font-bold text-base-content">Copied to clipboard! But......</h3>
             <div data-i18n="copy_alert_text" class="text-xs text-base-content/75">Please remember to clarify who you are or state the reason for the friend request.</div>
         </div>
     </div>
 </div>
-    </div> <!-- drawer-content -->
+    </div> {/* drawer-content */}
     <div class="drawer-side z-[1000] !fixed">
         <label for="drawer-toggle" aria-label="close sidebar" class="drawer-overlay"></label>
         <ul id="drawer-nav" tabindex="-1" class="menu bg-base-200 text-base-content min-h-full w-80 p-4 gap-2 text-lg focus:outline-none">
-            <!-- Navigation Links -->
-            <li><a href="#profile-card" data-i18n="nav_profile_card"><i class="ti ti-id text-xl mr-2" aria-hidden="true"></i> Profile Card</a></li>
-            <li><a href="#gameplay-stats" data-i18n="nav_gameplay_stats"><i class="ti ti-chart-bar text-xl mr-2" aria-hidden="true"></i> Stats</a></li>
-            <li><a href="#about" data-i18n="nav_about"><i class="ti ti-user-circle text-xl mr-2" aria-hidden="true"></i> About</a></li>
-            <li><a href="#favourite-character" data-i18n="nav_favourite_character"><i class="ti ti-star text-xl mr-2" aria-hidden="true"></i> Favourite Character</a></li>
-            <li><a href="#fun-facts" data-i18n="nav_fun_facts"><i class="ti ti-message text-xl mr-2" aria-hidden="true"></i> Fun Facts</a></li>
-            <li><a href="#faq" data-i18n="nav_faq"><i class="ti ti-zoom text-xl mr-2" aria-hidden="true"></i> FAQ</a></li>
-            <li><a href="#message-box" data-i18n="nav_message_box"><i class="ti ti-sign-right text-xl mr-2" aria-hidden="true"></i> Leave a Message</a></li>
-            <!-- Site Links -->
+            {/* Navigation Links */}
+            <li><a href="#profile-card" data-i18n="nav_profile_card"><IconId class="text-xl mr-2 shrink-0" aria-hidden="true" /> Profile Card</a></li>
+            <li><a href="#gameplay-stats" data-i18n="nav_gameplay_stats"><IconChartBar class="text-xl mr-2 shrink-0" aria-hidden="true" /> Stats</a></li>
+            <li><a href="#about" data-i18n="nav_about"><IconUserCircle class="text-xl mr-2 shrink-0" aria-hidden="true" /> About</a></li>
+            <li><a href="#favourite-character" data-i18n="nav_favourite_character"><IconStar class="text-xl mr-2 shrink-0" aria-hidden="true" /> Favourite Character</a></li>
+            <li><a href="#fun-facts" data-i18n="nav_fun_facts"><IconMessage class="text-xl mr-2 shrink-0" aria-hidden="true" /> Fun Facts</a></li>
+            <li><a href="#faq" data-i18n="nav_faq"><IconZoom class="text-xl mr-2 shrink-0" aria-hidden="true" /> FAQ</a></li>
+            <li><a href="#message-box" data-i18n="nav_message_box"><IconSignRight class="text-xl mr-2 shrink-0" aria-hidden="true" /> Leave a Message</a></li>
+            {/* Site Links */}
             <li></li>
-            <li><a href="/" data-i18n="nav_hub"><i class="ti ti-home text-xl mr-2" aria-hidden="true"></i> Hub</a></li>
-            <li><a href="https://ujayden.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_my_site"><i class="ti ti-app-window text-xl mr-2" aria-hidden="true"></i> My Site</a></li>
+            <li><a href="/" data-i18n="nav_hub"><IconHome class="text-xl mr-2 shrink-0" aria-hidden="true" /> Hub</a></li>
+            <li><a href="https://ujayden.com" target="_blank" rel="noopener noreferrer" data-i18n="nav_my_site"><IconAppWindow class="text-xl mr-2 shrink-0" aria-hidden="true" /> My Site</a></li>
             <li></li>
-            <!-- Utility Links -->
-            <li><button type="button" id="back-to-top-btn" data-i18n="nav_back_to_top"><i class="ti ti-arrow-up text-xl mr-2" aria-hidden="true"></i> Back to Top</button></li>
-            <li class="min-[375px]:hidden"><button type="button" id="drawer-close-btn" data-i18n="drawer_close_menu" class="cursor-pointer flex items-center"><i class="ti ti-x text-xl mr-2" aria-hidden="true"></i> Close Menu</button></li>
+            {/* Utility Links */}
+            <li><button type="button" id="back-to-top-btn" data-i18n="nav_back_to_top"><IconArrowUp class="text-xl mr-2 shrink-0" aria-hidden="true" /> Back to Top</button></li>
+            <li class="min-[375px]:hidden"><button type="button" id="drawer-close-btn" data-i18n="drawer_close_menu" class="cursor-pointer flex items-center"><IconX class="text-xl mr-2 shrink-0" aria-hidden="true" /> Close Menu</button></li>
             <li></li>
-            <!-- Control -->
-            <li><button type="button" id="settings-modal-trigger" data-i18n="drawer_settings"><i class="ti ti-chisel text-xl mr-2" aria-hidden="true"></i> Settings</button></li>
+            {/* Control */}
+            <li><button type="button" id="settings-modal-trigger" data-i18n="drawer_settings"><IconChisel class="text-xl mr-2 shrink-0" aria-hidden="true" /> Settings</button></li>
         </ul>
     </div>
-</div> <!-- drawer -->
+</div> {/* drawer */}
 
-<!-- Settings Modal -->
+{/* Settings Modal */}
 <dialog id="settings-modal" class="modal modal-bottom sm:modal-middle">
     <div class="modal-box relative">
         <form method="dialog">
-            <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close"><i class="ti ti-x text-lg"></i></button>
+            <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Close"><IconX class="text-lg" aria-hidden="true" /></button>
         </form>
         <h3 class="font-bold text-lg mb-4" data-i18n="settings_title">Settings</h3>
         
-        <!-- General Setting Section -->
+        {/* General Setting Section */}
         <div class="space-y-4 mb-6">
             <h4 class="font-semibold border-b border-base-300 pb-1" data-i18n="settings_general_title">General</h4>
             
@@ -535,7 +555,7 @@ import '../styles/idv.css';
             </div>
         </div>
 
-        <!-- Developer Tools (Collapsed) -->
+        {/* Developer Tools (Collapsed) */}
         <details class="collapse collapse-arrow bg-base-200 border border-base-300 mb-6">
             <summary class="collapse-title min-h-0 py-2.5 font-semibold" data-i18n="settings_developer_tools_title">Developer Tools</summary>
             <div class="collapse-content space-y-3 pt-2 border-t border-base-300 text-sm">
@@ -552,10 +572,10 @@ import '../styles/idv.css';
             </div>
         </details>
 
-        <!-- About Site Section -->
+        {/* About Site Section */}
         <div class="space-y-2 mb-2 text-sm text-base-content/80">
             <h4 class="font-semibold text-base-content border-b border-base-300 pb-1" data-i18n="settings_about_title">About Site</h4>
-            <p data-i18n="footer_version">Last updated: December 21, 2026. Site version: 5.0</p>
+            <p data-i18n="footer_version">Last updated: December 21, 2026. Site version: 5.6</p>
             <p><span data-i18n="settings_about_libraries">This site was built with these libraries:</span> Tailwind CSS, DaisyUI, Glightbox, Leaflet.</p>
         </div>
     </div>
@@ -564,6 +584,12 @@ import '../styles/idv.css';
     </form>
 </dialog>
 
-<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-YCECGQET86"></script>
+<script>
+    import '../scripts/idv_script';
+    import { initLazyGLightbox } from '../scripts/glightbox';
+    import { initLazyLocationMap } from '../scripts/location-map';
+    initLazyGLightbox();
+    initLazyLocationMap();
+</script>
 </body>
 </html>

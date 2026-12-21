@@ -1,22 +1,77 @@
-'use strict';
+import { isDeveloperOrigin } from './dev-mode';
+
+type ThemePreference = 'auto' | 'light' | 'dark';
+type ResolvedTheme = 'light' | 'dark';
+type LanguageCode = 'en' | 'zh-Hant' | 'zh-Hans' | 'ja';
+type RequestedLanguage = LanguageCode | 'auto';
+type TranslationMap = Record<string, string>;
+
+interface ApplyThemeOptions {
+    persist?: boolean;
+}
+
+interface DropdownOpenOptions {
+    pin?: boolean;
+}
+
+interface DropdownCloseOptions {
+    returnFocus?: boolean;
+    suppressHoverOrFocus?: boolean;
+}
+
+interface LanguageDropdownController {
+    close: (options?: DropdownCloseOptions) => void;
+}
+
+interface DrawerOpenOptions {
+    byKeyboard?: boolean;
+    restoreFocus?: boolean;
+}
+
+interface BasicServerInfo {
+    ign?: string;
+    id?: string;
+}
+
+interface BasicProfileData {
+    profile?: {
+        asiaServer?: BasicServerInfo;
+        chinaServer?: BasicServerInfo;
+    };
+}
+
+function getConfiguredDefaultTheme(): string {
+    return typeof window.__IDV_DEFAULT_THEME__ === 'string'
+        ? window.__IDV_DEFAULT_THEME__
+        : 'auto';
+}
+
+function onDomReady(callback: () => void): void {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', callback, { once: true });
+    } else {
+        callback();
+    }
+}
+
 const THEME_STORAGE_KEY = 'identityv-theme';
-const THEME_LABELS = {
+const THEME_LABELS: Record<ThemePreference, string> = {
     auto: 'Auto',
     light: 'Light',
     dark: 'Dark'
 };
-const THEME_SEQUENCE = ['auto', 'light', 'dark'];
+const THEME_SEQUENCE: readonly ThemePreference[] = ['auto', 'light', 'dark'];
 
-let currentThemePreference = 'auto';
-let themeMediaQuery = null;
-let themeMediaListener = null;
-const I18N_ASSET_URLS = {
+let currentThemePreference: ThemePreference = 'auto';
+let themeMediaQuery: MediaQueryList | null = null;
+let themeMediaListener: (() => void) | null = null;
+const I18N_ASSET_URLS: Record<LanguageCode, string> = {
     en: '/idv_assets/idv_en.json',
     'zh-Hant': '/idv_assets/idv_zh_Hant.json',
     'zh-Hans': '/idv_assets/idv_zh_Hans.json',
     ja: '/idv_assets/idv_ja.json'
 };
-const I18N_LANGUAGE_ALIASES = {
+const I18N_LANGUAGE_ALIASES: Record<string, LanguageCode> = {
     en: 'en',
     'zh-tw': 'zh-Hant',
     'zh-hant': 'zh-Hant',
@@ -28,16 +83,25 @@ const I18N_LANGUAGE_ALIASES = {
     ja: 'ja',
     'ja-jp': 'ja'
 };
-let translationCache = {};
-let activeLanguage = 'en';
+let translationCache: Partial<Record<LanguageCode, TranslationMap>> = {};
+let activeLanguage: LanguageCode = 'en';
+let languageRequestId = 0;
 const BASIC_PROFILE_DATA_URL = '/idv_assets/idv_basic_data.json';
-let basicProfileDataCache = null;
+let basicProfileDataCache: BasicProfileData | null = null;
 
-function normalizeThemePreference(value) {
+function normalizeThemePreference(value: string | null | undefined): ThemePreference {
     return value === 'light' || value === 'dark' ? value : 'auto';
 }
 
-function readStoredThemePreference() {
+function readStoredLanguagePreference(): string | null {
+    try {
+        return localStorage.getItem('identityv-lang');
+    } catch (error) {
+        return null;
+    }
+}
+
+function readStoredThemePreference(): string | null {
     try {
         return localStorage.getItem(THEME_STORAGE_KEY);
     } catch (error) {
@@ -45,31 +109,31 @@ function readStoredThemePreference() {
     }
 }
 
-function getInitialThemePreference() {
+function getInitialThemePreference(): ThemePreference {
     const storedPreference = readStoredThemePreference();
     if (storedPreference !== null) {
         return normalizeThemePreference(storedPreference);
     }
 
-    return normalizeThemePreference(typeof defaultTheme === 'undefined' ? 'auto' : defaultTheme);
+    return normalizeThemePreference(getConfiguredDefaultTheme());
 }
 
-function getSystemThemePreference() {
+function getSystemThemePreference(): ResolvedTheme {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function resolveEffectiveTheme(preference) {
+function resolveEffectiveTheme(preference: ThemePreference): ResolvedTheme {
     const selectedPreference = normalizeThemePreference(preference);
     return selectedPreference === 'auto' ? getSystemThemePreference() : selectedPreference;
 }
 
-function getNextThemePreference(preference) {
+function getNextThemePreference(preference: ThemePreference): ThemePreference {
     const selectedPreference = normalizeThemePreference(preference);
     const currentIndex = THEME_SEQUENCE.indexOf(selectedPreference);
     return THEME_SEQUENCE[(currentIndex + 1) % THEME_SEQUENCE.length];
 }
 
-function persistThemePreference(preference) {
+function persistThemePreference(preference: ThemePreference): void {
     try {
         localStorage.setItem(THEME_STORAGE_KEY, normalizeThemePreference(preference));
     } catch (error) {
@@ -77,7 +141,7 @@ function persistThemePreference(preference) {
     }
 }
 
-function getLocalizedString(key, fallback = '') {
+function getLocalizedString(key: string, fallback = ''): string {
     const translations = translationCache[activeLanguage];
     if (translations && typeof translations[key] === 'string') {
         return translations[key];
@@ -86,14 +150,14 @@ function getLocalizedString(key, fallback = '') {
     return fallback;
 }
 
-function getLocalizedThemeLabel(preference) {
+function getLocalizedThemeLabel(preference: ThemePreference): string {
     return getLocalizedString(`theme_${preference}`, THEME_LABELS[preference] || preference);
 }
 
-function syncThemeController(preference) {
+function syncThemeController(preference: ThemePreference): void {
     const selectedPreference = normalizeThemePreference(preference);
     const themeTrigger = document.getElementById('theme-toggle-trigger');
-    const themeSelect = document.getElementById('settings-theme-select');
+    const themeSelect = document.getElementById('settings-theme-select') as HTMLSelectElement | null;
     const translations = translationCache[activeLanguage];
     const themeTitle = translations && typeof translations.theme_toggle === 'string'
         ? translations.theme_toggle
@@ -126,7 +190,7 @@ const THEME_TRANSITION_PROPERTIES = new Set([
     'stroke'
 ]);
 
-function finishThemeTransitions() {
+function finishThemeTransitions(): void {
     if (typeof document.getAnimations !== 'function' || typeof CSSTransition !== 'function') {
         return;
     }
@@ -138,15 +202,15 @@ function finishThemeTransitions() {
         if (!THEME_TRANSITION_PROPERTIES.has(animation.transitionProperty)) {
             continue;
         }
-        const target = animation.effect && animation.effect.target;
-        if (target && typeof target.closest === 'function' && target.closest('nav')) {
+        const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+        if (target instanceof Element && target.closest('nav')) {
             continue;
         }
         animation.finish();
     }
 }
 
-function applyThemePreference(preference, options = {}) {
+function applyThemePreference(preference: string | null | undefined, options: ApplyThemeOptions = {}): void {
     const selectedPreference = normalizeThemePreference(preference);
     const resolvedPreference = resolveEffectiveTheme(selectedPreference);
     const root = document.documentElement;
@@ -211,7 +275,7 @@ function initThemeController() {
     });
 }
 
-function setLocalizedTextNode(element, value) {
+function setLocalizedTextNode(element: Element | null, value: string): void {
     if (!element) {
         return;
     }
@@ -222,8 +286,8 @@ function setLocalizedTextNode(element, value) {
         return;
     }
 
-    const textNodes = Array.from(element.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
-    const contentTextNodes = textNodes.filter(node => node.textContent.trim().length > 0);
+    const textNodes = Array.from(element.childNodes).filter((node): node is Text => node.nodeType === Node.TEXT_NODE);
+    const contentTextNodes = textNodes.filter(node => (node.textContent ?? '').trim().length > 0);
 
     if (element.childElementCount > 0) {
         if (contentTextNodes.length === 0) {
@@ -231,7 +295,7 @@ function setLocalizedTextNode(element, value) {
         }
 
         const targetNode = contentTextNodes[contentTextNodes.length - 1];
-        const originalText = targetNode.textContent;
+        const originalText = targetNode.textContent ?? '';
         const leadingWhitespace = originalText.match(/^\s*/)?.[0] ?? '';
         const trailingWhitespace = originalText.match(/\s*$/)?.[0] ?? '';
         targetNode.textContent = `${leadingWhitespace}${value}${trailingWhitespace}`;
@@ -241,16 +305,16 @@ function setLocalizedTextNode(element, value) {
     element.textContent = value;
 }
 
-const i18nSlotTemplates = new WeakMap();
+const i18nSlotTemplates = new WeakMap<Element, Map<string, Node>>();
 
-function getSlotTemplates(element) {
+function getSlotTemplates(element: Element): Map<string, Node> {
     let templates = i18nSlotTemplates.get(element);
     if (!templates) {
-        templates = new Map();
+        templates = new Map<string, Node>();
         element.querySelectorAll('[data-i18n-slot]').forEach(slotEl => {
             const name = slotEl.getAttribute('data-i18n-slot');
             if (name) {
-                templates.set(name, slotEl.cloneNode(false));
+                templates!.set(name, slotEl.cloneNode(false));
             }
         });
         i18nSlotTemplates.set(element, templates);
@@ -258,12 +322,12 @@ function getSlotTemplates(element) {
     return templates;
 }
 
-function setLocalizedSlots(element, templateString) {
+function setLocalizedSlots(element: Element, templateString: string): void {
     const templates = getSlotTemplates(element);
     const fragment = document.createDocumentFragment();
     const tokenRegex = /<([a-zA-Z0-9_-]+)>([\s\S]*?)<\/\1>/g;
     let lastIndex = 0;
-    let match;
+    let match: RegExpExecArray | null;
 
     while ((match = tokenRegex.exec(templateString)) !== null) {
         if (match.index > lastIndex) {
@@ -290,7 +354,7 @@ function setLocalizedSlots(element, templateString) {
     element.replaceChildren(fragment);
 }
 
-function normalizeLanguageCode(languageCode) {
+function normalizeLanguageCode(languageCode: string | null | undefined): RequestedLanguage {
     if (!languageCode) {
         return 'en';
     }
@@ -303,12 +367,12 @@ function normalizeLanguageCode(languageCode) {
     return I18N_LANGUAGE_ALIASES[normalized] || 'en';
 }
 
-function getLanguageAssetUrl(languageCode) {
+function getLanguageAssetUrl(languageCode: LanguageCode): string {
     return I18N_ASSET_URLS[languageCode] || I18N_ASSET_URLS.en;
 }
 
-function detectBrowserLanguage() {
-    const candidates = [];
+function detectBrowserLanguage(): LanguageCode {
+    const candidates: string[] = [];
 
     if (Array.isArray(navigator.languages)) {
         candidates.push(...navigator.languages);
@@ -345,7 +409,7 @@ function detectBrowserLanguage() {
     return 'en';
 }
 
-function applyLanguage(languageCode) {
+function applyLanguage(languageCode: LanguageCode): void {
     const translations = translationCache[languageCode];
 
     if (!translations || Object.keys(translations).length === 0) {
@@ -357,6 +421,9 @@ function applyLanguage(languageCode) {
 
     document.querySelectorAll('[data-i18n]').forEach(element => {
         const key = element.getAttribute('data-i18n');
+        if (!key) {
+            return;
+        }
         const value = translations[key];
 
         if (typeof value !== 'string') {
@@ -372,6 +439,9 @@ function applyLanguage(languageCode) {
 
     document.querySelectorAll('[data-i18n-slots]').forEach(element => {
         const key = element.getAttribute('data-i18n-slots');
+        if (!key) {
+            return;
+        }
         const value = translations[key];
 
         if (typeof value === 'string') {
@@ -381,6 +451,9 @@ function applyLanguage(languageCode) {
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
         const key = element.getAttribute('data-i18n-placeholder');
+        if (!key) {
+            return;
+        }
         const value = translations[key];
 
         if (typeof value === 'string') {
@@ -394,6 +467,9 @@ function applyLanguage(languageCode) {
         }
 
         const key = element.getAttribute('data-i18n-aria-label');
+        if (!key) {
+            return;
+        }
         const value = translations[key];
 
         if (typeof value === 'string') {
@@ -403,6 +479,9 @@ function applyLanguage(languageCode) {
 
     document.querySelectorAll('[data-i18n-tip]').forEach(element => {
         const key = element.getAttribute('data-i18n-tip');
+        if (!key) {
+            return;
+        }
         const value = translations[key];
 
         if (typeof value === 'string') {
@@ -414,7 +493,7 @@ function applyLanguage(languageCode) {
     syncThemeController(currentThemePreference);
 }
 
-function syncActiveLanguageOption(languageCode) {
+function syncActiveLanguageOption(languageCode: string): void {
     const normalizedActive = normalizeLanguageCode(languageCode);
 
     document.querySelectorAll('#language-dropdown [data-lang]').forEach(link => {
@@ -427,14 +506,12 @@ function syncActiveLanguageOption(languageCode) {
     });
 }
 
-async function loadLanguage(languageCode) {
+async function loadLanguage(languageCode: string): Promise<void> {
+    const requestId = ++languageRequestId;
     const requestedLanguage = normalizeLanguageCode(languageCode);
-    const normalizedLanguage = requestedLanguage === 'auto' ? detectBrowserLanguage() : requestedLanguage;
+    const normalizedLanguage: LanguageCode = requestedLanguage === 'auto' ? detectBrowserLanguage() : requestedLanguage;
 
     try {
-        document.documentElement.lang = normalizedLanguage;
-        document.documentElement.dir = 'ltr';
-
         if (!translationCache[normalizedLanguage]) {
             const assetUrl = getLanguageAssetUrl(normalizedLanguage);
             const response = await fetch(assetUrl);
@@ -442,13 +519,23 @@ async function loadLanguage(languageCode) {
                 throw new Error(`Failed to load ${assetUrl}: ${response.status}`);
             }
 
-            translationCache[normalizedLanguage] = await response.json();
+            translationCache[normalizedLanguage] = await response.json() as TranslationMap;
         }
 
+        if (requestId !== languageRequestId) {
+            return;
+        }
+
+        document.documentElement.lang = normalizedLanguage;
+        document.documentElement.dir = 'ltr';
         activeLanguage = normalizedLanguage;
         applyLanguage(normalizedLanguage);
     } catch (error) {
         console.warn(`Localization asset unavailable for ${normalizedLanguage}; using HTML fallback text.`, error);
+
+        if (requestId !== languageRequestId) {
+            return;
+        }
 
         if (normalizedLanguage !== 'en') {
             return loadLanguage('en');
@@ -456,8 +543,11 @@ async function loadLanguage(languageCode) {
     }
 }
 
-function handleLanguageMenuClick(event) {
-    const link = event.currentTarget;
+function handleLanguageMenuClick(event: MouseEvent): void {
+    const link = event.currentTarget as HTMLElement | null;
+    if (!link) {
+        return;
+    }
     const selectedLanguage = normalizeLanguageCode(link.getAttribute('data-lang'));
     const isKeyboardActivation = event.detail === 0;
 
@@ -467,7 +557,7 @@ function handleLanguageMenuClick(event) {
     } catch (error) {
         // Ignore storage failures; the language still applies for this session.
     }
-    const langSelect = document.getElementById('settings-language-select');
+    const langSelect = document.getElementById('settings-language-select') as HTMLSelectElement | null;
     if (langSelect) {
         langSelect.value = selectedLanguage;
     }
@@ -479,9 +569,9 @@ function handleLanguageMenuClick(event) {
     }
 }
 
-let languageDropdownController = null;
+let languageDropdownController: LanguageDropdownController | null = null;
 
-function closeLanguageDropdown(options) {
+function closeLanguageDropdown(options?: DropdownCloseOptions): void {
     if (!languageDropdownController) {
         return;
     }
@@ -489,7 +579,7 @@ function closeLanguageDropdown(options) {
     languageDropdownController.close(options);
 }
 
-function initLanguageDropdownController() {
+function initLanguageDropdownController(): void {
     const dropdown = document.getElementById('language-dropdown');
     const trigger = document.getElementById('language-dropdown-trigger');
     const menu = dropdown ? dropdown.querySelector('.dropdown-content') : null;
@@ -498,7 +588,7 @@ function initLanguageDropdownController() {
         return;
     }
 
-    const menuLinks = Array.from(menu.querySelectorAll('[data-lang]'));
+    const menuLinks = Array.from(menu.querySelectorAll<HTMLElement>('[data-lang]'));
 
     const isTouchLike =
         window.matchMedia('(hover: none)').matches ||
@@ -507,7 +597,7 @@ function initLanguageDropdownController() {
 
     const isMenuOpen = () => trigger.getAttribute('aria-expanded') === 'true';
 
-    const open = ({ pin = true } = {}) => {
+    const open = ({ pin = true }: DropdownOpenOptions = {}) => {
         dropdown.classList.remove('dropdown-close');
         if (pin) {
             dropdown.classList.add('dropdown-open');
@@ -515,7 +605,7 @@ function initLanguageDropdownController() {
         trigger.setAttribute('aria-expanded', 'true');
     };
 
-    const close = ({ returnFocus = false, suppressHoverOrFocus = true } = {}) => {
+    const close = ({ returnFocus = false, suppressHoverOrFocus = true }: DropdownCloseOptions = {}) => {
         dropdown.classList.remove('dropdown-open');
         if (suppressHoverOrFocus) {
             dropdown.classList.add('dropdown-close');
@@ -572,7 +662,7 @@ function initLanguageDropdownController() {
     });
 
     dropdown.addEventListener('focusout', event => {
-        if (!dropdown.contains(event.relatedTarget)) {
+        if (!(event.relatedTarget instanceof Node) || !dropdown.contains(event.relatedTarget)) {
             const keepSuppressed = dropdown.classList.contains('dropdown-close') && dropdown.matches(':hover');
             close({ suppressHoverOrFocus: keepSuppressed });
         }
@@ -591,7 +681,9 @@ function initLanguageDropdownController() {
             return;
         }
 
-        const currentIndex = menuLinks.indexOf(document.activeElement);
+        const currentIndex = document.activeElement instanceof HTMLElement
+            ? menuLinks.indexOf(document.activeElement)
+            : -1;
 
         if (event.key === 'ArrowDown') {
             event.preventDefault();
@@ -616,13 +708,13 @@ function initLanguageDropdownController() {
         }
     });
 
-    const outsideHandler = event => {
-        if (isMenuOpen() && !dropdown.contains(event.target)) {
+    const outsideHandler = (event: Event) => {
+        if (isMenuOpen() && event.target instanceof Node && !dropdown.contains(event.target)) {
             close({ suppressHoverOrFocus: false });
         }
     };
 
-    if (window.PointerEvent) {
+    if ('PointerEvent' in window) {
         document.addEventListener('pointerdown', outsideHandler, true);
     } else {
         document.addEventListener('touchstart', outsideHandler, true);
@@ -644,7 +736,7 @@ function initLanguageDropdownController() {
     });
 }
 
-function applyBasicProfileData(profileData) {
+function applyBasicProfileData(profileData: BasicProfileData | null): void {
     if (!profileData?.profile) {
         return;
     }
@@ -689,7 +781,7 @@ async function loadBasicProfileData() {
                 throw new Error(`Failed to load ${BASIC_PROFILE_DATA_URL}: ${response.status}`);
             }
 
-            basicProfileDataCache = await response.json();
+            basicProfileDataCache = await response.json() as BasicProfileData;
         }
 
         applyBasicProfileData(basicProfileDataCache);
@@ -700,19 +792,19 @@ async function loadBasicProfileData() {
 let AUTO_DETECT_DEV_MODE = true; // Set to false to disable auto-detection of developer mode
 
 // Drawer close on internal link click
-document.addEventListener('DOMContentLoaded', () => {
+onDomReady(() => {
     initThemeController();
     initLanguageDropdownController();
-    const savedLang = localStorage.getItem('identityv-lang') || 'auto';
+    const savedLang = readStoredLanguagePreference() || 'auto';
     loadLanguage(savedLang);
     loadBasicProfileData();
     initSettingsModal();
 });
 
-function initSettingsModal() {
-    const modal = document.getElementById('settings-modal');
-    const themeSelect = document.getElementById('settings-theme-select');
-    const langSelect = document.getElementById('settings-language-select');
+function initSettingsModal(): void {
+    const modal = document.getElementById('settings-modal') as HTMLDialogElement | null;
+    const themeSelect = document.getElementById('settings-theme-select') as HTMLSelectElement | null;
+    const langSelect = document.getElementById('settings-language-select') as HTMLSelectElement | null;
     const clearBtn = document.getElementById('settings-clear-btn');
     
     const testConnBtn = document.getElementById('settings-connectivity-btn');
@@ -743,14 +835,15 @@ function initSettingsModal() {
     // Theme Change
     if (themeSelect) {
         themeSelect.addEventListener('change', (e) => {
-            applyThemePreference(e.target.value, { persist: true });
+            const target = e.target as HTMLSelectElement;
+            applyThemePreference(target.value, { persist: true });
         });
     }
 
     // Language Change
     if (langSelect) {
         langSelect.addEventListener('change', (e) => {
-            const val = e.target.value;
+            const val = (e.target as HTMLSelectElement).value;
             try {
                 if (val === 'auto') {
                     localStorage.removeItem('identityv-lang');
@@ -775,7 +868,7 @@ function initSettingsModal() {
             }
             
             // Re-apply defaults
-            const fallbackTheme = typeof defaultTheme !== 'undefined' ? defaultTheme : 'auto';
+            const fallbackTheme = normalizeThemePreference(getConfiguredDefaultTheme());
             applyThemePreference(fallbackTheme, { persist: false });
             loadLanguage('auto');
             
@@ -785,7 +878,7 @@ function initSettingsModal() {
     }
 
     // Test Connectivity
-    if (testConnBtn) {
+    if (testConnBtn && testConnResult) {
         testConnBtn.addEventListener('click', async () => {
             testConnResult.classList.remove('hidden', 'text-accent-green', 'text-accent-red');
             testConnResult.textContent = 'Testing...';
@@ -805,19 +898,19 @@ function initSettingsModal() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-lang]').forEach(link => {
+onDomReady(() => {
+    document.querySelectorAll<HTMLElement>('[data-lang]').forEach(link => {
         link.addEventListener('click', handleLanguageMenuClick);
     });
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const drawerLinks = document.querySelectorAll('.drawer-side .menu a');
-    const drawerToggle = document.getElementById('drawer-toggle');
+onDomReady(() => {
+    const drawerLinks = document.querySelectorAll<HTMLAnchorElement>('.drawer-side .menu a');
+    const drawerToggle = document.getElementById('drawer-toggle') as HTMLInputElement | null;
     const drawerBtn = document.getElementById('drawer-open-btn');
     const drawerCloseBtn = document.getElementById('drawer-close-btn');
     const drawerNav = document.getElementById('drawer-nav');
-    const drawerContent = document.querySelector('.drawer-content');
+    const drawerContent = document.querySelector<HTMLElement>('.drawer-content');
 
     if (!drawerToggle) {
         return;
@@ -839,7 +932,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isOpen) {
             const focusTarget = openedByKeyboard
-                ? (drawerNav?.querySelector('a, button, [tabindex="0"]') || drawerNav)
+                ? (drawerNav?.querySelector<HTMLElement>('a, button, [tabindex="0"]') || drawerNav)
                 : drawerNav;
 
             if (focusTarget && typeof focusTarget.focus === 'function') {
@@ -853,7 +946,7 @@ document.addEventListener('DOMContentLoaded', () => {
             skipFocusReturnOnClose = false;
 
             if (shouldRestoreFocus && drawerBtn && typeof drawerBtn.focus === 'function') {
-                const settingsModal = document.getElementById('settings-modal');
+                const settingsModal = document.getElementById('settings-modal') as HTMLDialogElement | null;
                 if (!settingsModal?.open) {
                     drawerBtn.focus({ preventScroll: true });
                 }
@@ -861,7 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const setDrawerOpen = (isOpen, { byKeyboard = false, restoreFocus = true } = {}) => {
+    const setDrawerOpen = (isOpen: boolean, { byKeyboard = false, restoreFocus = true }: DrawerOpenOptions = {}) => {
         if (drawerToggle.checked === isOpen) {
             return;
         }
@@ -895,7 +988,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (drawerLinks.length > 0) {
         drawerLinks.forEach(link => {
-            if (link.getAttribute('href').startsWith('#') || link.getAttribute('href') === '/') {
+            const href = link.getAttribute('href');
+            if (href && (href.startsWith('#') || href === '/')) {
                 link.addEventListener('click', () => {
                     setDrawerOpen(false, { restoreFocus: false });
                 });
@@ -922,35 +1016,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-window.addEventListener('scroll', function() {
+onDomReady(() => {
     const nav = document.querySelector('nav');
-    if (window.scrollY > 50) {
-        nav.classList.add('nav-scrolled');
-    } else {
-        nav.classList.remove('nav-scrolled');
+    if (!nav) {
+        return;
     }
-});
 
-// Initialize GLightbox
-document.addEventListener('DOMContentLoaded', () => {
-    const lightbox = GLightbox({
-        selector: '.glightbox',
-        touchNavigation: true,
-        loop: false,
-        autoplayVideos: false
-    });
+    const syncNavScrolled = () => {
+        nav.classList.toggle('nav-scrolled', window.scrollY > 50);
+    };
+
+    syncNavScrolled();
+    window.addEventListener('scroll', syncNavScrolled, { passive: true });
 });
 
 // Copy ID functionality with tooltip and first-time alert
-document.addEventListener('DOMContentLoaded', () => {
-    const copyBtns = document.querySelectorAll('.copy-id-btn');
+onDomReady(() => {
+    const copyBtns = document.querySelectorAll<HTMLButtonElement>('.copy-id-btn');
     const firstCopyAlert = document.getElementById('copy-id-alert');
     const toastContainer = document.getElementById('toast-container');
-    const tooltipTimers = new WeakMap();
-    const originalTips = new WeakMap();
+    const tooltipTimers = new WeakMap<Element, ReturnType<typeof setTimeout>>();
+    const originalTips = new WeakMap<Element, string>();
     let hasShownAlert = false;
-    let alertHideTimer = null;
-    let alertCleanupTimer = null;
+    let alertHideTimer: ReturnType<typeof setTimeout> | null = null;
+    let alertCleanupTimer: ReturnType<typeof setTimeout> | null = null;
 
     copyBtns.forEach(btn => {
         const tooltipWrapper = btn.closest('.tooltip');
@@ -963,8 +1052,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (hasShownAlert || !firstCopyAlert) return;
         hasShownAlert = true;
 
-        clearTimeout(alertHideTimer);
-        clearTimeout(alertCleanupTimer);
+        if (alertHideTimer !== null) clearTimeout(alertHideTimer);
+        if (alertCleanupTimer !== null) clearTimeout(alertCleanupTimer);
 
         if (toastContainer) {
             toastContainer.style.display = '';
@@ -991,7 +1080,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 8000);
     };
 
-    const executeCopy = async (btn) => {
+    const executeCopy = async (btn: HTMLButtonElement): Promise<boolean> => {
         const textToCopy = btn.getAttribute('data-copy-id');
         const tooltipWrapper = btn.closest('.tooltip');
         if (!textToCopy) return false;
@@ -1038,24 +1127,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-let loadMap = true;
 let developerMode = false;
 // Check origin to determine developer mode - If yes, disable google analytics
-function autoDeveloperMode(enableAutoDetect) {
+function autoDeveloperMode(enableAutoDetect: boolean): boolean {
     if (!enableAutoDetect) {
         return false;
     }
-    const devOrigins = [
-        "localhost",
-        "l.ujayden.com",
-        "127.0.0.1"
-    ];
-    // Yes - Disable google analytics + map load
-    if (devOrigins.includes(window.location.hostname)) {
+    // Yes - Disable google analytics
+    if (isDeveloperOrigin()) {
         developerMode = true;
-        loadMap = false;
-        //Override loadMap:
-        //loadMap = true;
         console.log("Developer mode automatically enabled for origin:", window.location.hostname);
         return true;
     }
@@ -1067,91 +1147,21 @@ if (developerMode) {
     console.log("Developer mode is enabled. Google Analytics and certain features are disabled.");
 }
 
-let map;
-let mapInitialized = false;
+function gtag(...args: unknown[]): void;
+function gtag() {
+    window.dataLayer?.push(arguments);
+}
 
-document.addEventListener('DOMContentLoaded', () => {
-    const mapContainer = document.getElementById('location-map');
-    const collapse = mapContainer?.closest('.collapse');
-    const toggle = collapse?.querySelector('input[type="checkbox"]');
-
-    if (!mapContainer || !loadMap) return;
-
-    mapContainer.classList.add('map-ready');
-    const mapLocation = [22.3040, 114.1790];
-
-    function initMap() {
-        if (mapInitialized) return;
-
-        map = L.map('location-map').setView(mapLocation, 13);
-
-        const topoBase = L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/basemap/WGS84/{z}/{x}/{y}.png', {
-            maxZoom: 20,
-            attribution: '&copy; <a href="https://api.portal.hkmapservice.gov.hk/disclaimer" target="_blank" rel="noopener noreferrer">Map from Lands Department</a>'
-        });
-
-        const topoLabels = L.tileLayer('https://mapapi.hkmapservice.gov.hk/gs/api/v1.0.0/xyz/label/hk/en/WGS84/{z}/{x}/{y}.png', {
-            maxZoom: 20
-        });
-
-        topoBase.addTo(map);
-        topoLabels.addTo(map);
-        const mapPinIcon = L.icon({
-            iconUrl: '/idv_assets/images/map-pin.svg',
-            iconSize: [36, 46],
-            iconAnchor: [18, 42],
-            popupAnchor: [0, -38]
-        });
-        L.marker(mapLocation, { icon: mapPinIcon }).addTo(map).openPopup();
-
-        // Add Lands Department logo
-        L.Control.LandsLogo = L.Control.extend({
-            onAdd: function(map) {
-                let img = L.DomUtil.create('img');
-                img.src = '/libraries/leaflet/images/Lands_Department_logo.png';
-                img.style.width = '24px';
-                img.style.opacity = '0.6';
-                img.style.cursor = 'pointer';
-                img.title = 'Lands Department';
-                img.onclick = function() {
-                    window.open('https://api.portal.hkmapservice.gov.hk/disclaimer', '_blank', 'noopener,noreferrer');
-                };
-                return img;
-            }
-        });
-        
-        L.control.landsLogo = function(opts) {
-            return new L.Control.LandsLogo(opts);
-        }
-        
-        L.control.landsLogo({ position: 'bottomright' }).addTo(map);
-
-        mapInitialized = true;
-    }
-
-    function refreshMap() {
-        if (!mapInitialized) initMap();
-        setTimeout(() => {
-            map.invalidateSize();
-        }, 300);
-    }
-
-    if (toggle) {
-        if (toggle.checked) refreshMap();
-
-        toggle.addEventListener('change', () => {
-            if (toggle.checked) refreshMap();
-        });
-    } else {
-        refreshMap();
-    }
-});
-
-document.addEventListener('DOMContentLoaded', function() {
+onDomReady(function() {
     if (!developerMode) {
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-YCECGQET86');
+        if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+            const gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-YCECGQET86';
+            document.head.appendChild(gaScript);
+        }
+        window.dataLayer = window.dataLayer || [];
+        gtag('js', new Date());
+        gtag('config', 'G-YCECGQET86');
     }
 });
